@@ -29,8 +29,8 @@ function shouldAddUserToThread(
 	// Early return for followOnlyRoleIn mode
 	if (followOnlyRoleIn) return checkMemberRoleIn("follow", user.roles, thread);
 
-	// Check if user is ignored
 	if (checkMemberRole(user.roles, "ignore")) return false;
+	if (checkMemberRoleIn("ignore", user.roles, thread)) return false;
 
 	// followOnlyRole mode
 	if (followOnlyRole) return checkMemberRole(user.roles, "follow");
@@ -45,7 +45,10 @@ function shouldAddUserToThread(
  * @param thread {@link  Djs.ThreadChannel} The thread to add the user
  * @param user {@link  Djs.GuildMember} The user to add
  */
-export async function addUserToThread(thread: Djs.ThreadChannel, user: Djs.GuildMember) {
+export async function addUserToThread(
+	thread: Djs.ThreadChannel,
+	user: Djs.GuildMember
+): Promise<boolean> {
 	const guild = thread.guild.id;
 	const ul = getTranslation(guild, { locale: thread.guild.preferredLocale });
 	const emoji = db.getMessageToSend(guild);
@@ -53,14 +56,15 @@ export async function addUserToThread(thread: Djs.ThreadChannel, user: Djs.Guild
 	const hasPermission = thread.permissionsFor(user).has("ViewChannel", true);
 	const isInThread = isUserInThread(thread, user);
 
-	if (!hasPermission || isInThread) return;
+	if (!hasPermission || isInThread) return false;
 
-	if (!shouldAddUserToThread(user, thread, guild)) return;
+	if (!shouldAddUserToThread(user, thread, guild)) return false;
 
 	try {
 		const message = await fetchMessage(thread);
 		await message.edit(`${Djs.userMention(user.id)}`);
 		await message.edit(emoji);
+		return true;
 	} catch (error) {
 		console.error(error);
 		if (error instanceof Djs.DiscordAPIError && error.code === 50001)
@@ -70,6 +74,7 @@ export async function addUserToThread(thread: Djs.ThreadChannel, user: Djs.Guild
 				false,
 				ul("error.missingPermission", { thread: thread.id })
 			);
+		return false;
 	}
 }
 
@@ -128,26 +133,20 @@ function shouldAddRoleToThread(
  * @param thread
  * @param roles
  */
-export async function getRoleToPing(thread: Djs.ThreadChannel, roles: Djs.Role[]) {
+export function getRoleToPing(thread: Djs.ThreadChannel, roles: Djs.Role[]) {
 	const guild = thread.guild.id;
-	const roleToBeAdded: Djs.Role[] = [];
+	const roleToBeAdded: {
+		role: Djs.Role;
+		missing: Djs.Collection<string, Djs.GuildMember>;
+	}[] = [];
 
+	const membersInTheThread = thread.members.cache;
 	for (const role of roles) {
-		//check if all members of the role are in the thread
-		const membersInTheThread = thread.members.cache;
-		const membersOfTheRoleNotInTheThread = role.members.filter(
-			(member) => !membersInTheThread.has(member.id)
-		);
-
-		if (
-			role.members.size > 0 &&
-			membersOfTheRoleNotInTheThread.size > 0 &&
-			thread.permissionsFor(role).has("ViewChannel", true)
-		) {
-			if (shouldAddRoleToThread(role, thread, guild)) {
-				roleToBeAdded.push(role);
-			}
-		}
+		if (!shouldAddRoleToThread(role, thread, guild)) continue;
+		if (!thread.permissionsFor(role).has("ViewChannel", true)) continue;
+		// role.members filters the whole member cache on each access
+		const missing = role.members.filter((member) => !membersInTheThread.has(member.id));
+		if (missing.size > 0) roleToBeAdded.push({ missing, role });
 	}
 
 	return roleToBeAdded;
@@ -170,8 +169,8 @@ export async function addRoleAndUserToThread(
 	if (rolesWithAccess.length > 0) {
 		console.info("Getting roles to ping");
 		try {
-			const roles = await getRoleToPing(thread, rolesWithAccess);
-			for (const role of roles) toPing.push(...role.members.toJSON());
+			const roles = getRoleToPing(thread, rolesWithAccess);
+			for (const { missing } of roles) toPing.push(...missing.values());
 		} catch (error) {
 			console.error(error);
 		}
@@ -189,7 +188,6 @@ export async function addRoleAndUserToThread(
 		const users = getUsersToPing(thread, memberWithAccessArray);
 		toPing.push(...users);
 	}
-	const emoji = db.getMessageToSend(thread.guild.id);
 	//remove duplicates
 	const uniqueToPingMap = new Map<string, Djs.GuildMember>();
 	for (const member of toPing) uniqueToPingMap.set(member.id, member);
@@ -203,7 +201,6 @@ export async function addRoleAndUserToThread(
 		try {
 			const message = await fetchMessage(thread);
 			await splitAndSend(uniqueToPing, message);
-			await message.edit(emoji);
 
 			await discordLogs(
 				thread.guild.id,

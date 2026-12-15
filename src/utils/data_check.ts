@@ -138,18 +138,24 @@ export function checkRoleIn(
 
 export function checkThread(channel: Djs.ThreadChannel, on: "ignore" | "follow") {
 	const guild = channel.guild.id;
-	const parentChannels = channel.parent;
-	const categoryOfParent = parentChannels?.parent;
-	const threadIds = db.getMaps(on, "thread", guild);
-	const channelIds = db.getMaps(on, "channel", guild);
-	const categoryIds = db.getMaps(on, "category", guild);
-	const forumIds = db.getMaps(on, "forum", guild);
-	return (
-		channelIds.includes(channel.id) ||
-		forumIds.includes(channel.id) ||
-		(categoryOfParent && categoryIds.includes(categoryOfParent.id)) ||
-		threadIds.includes(channel.id)
-	);
+	const parent = channel.parent;
+	const category = parent?.parent;
+	if (db.getMaps(on, "thread", guild).includes(channel.id)) return true;
+	if (parent) {
+		if (db.getMaps(on, "channel", guild).includes(parent.id)) return true;
+		if (db.getMaps(on, "forum", guild).includes(parent.id)) return true;
+	}
+	return !!category && db.getMaps(on, "category", guild).includes(category.id);
+}
+
+/**
+ * Whether the thread should be updated according to the "channel only" mode
+ * and the ignored channels.
+ */
+export function isThreadTracked(thread: Djs.ThreadChannel) {
+	if (db.settings.get(thread.guild.id, "configuration.followOnlyChannel"))
+		return checkThread(thread, "follow");
+	return !checkThread(thread, "ignore");
 }
 
 /**

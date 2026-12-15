@@ -4,7 +4,7 @@ import { getTranslation } from "../../i18n";
 import { discordLogs } from "../../utils";
 import { addUserToThread } from "../../utils/add";
 import { runWithConcurrency } from "../../utils/concurrency";
-import { checkMemberRole, checkThread } from "../../utils/data_check";
+import { isThreadTracked } from "../../utils/data_check";
 /**
  * @param {Client} client - Discord.js Client
  * @returns {void}
@@ -31,17 +31,8 @@ export default (client: Client): void => {
 			(channel) => {
 				return async () => {
 					const threadChannel = channel as ThreadChannel;
-					const roleIsAllowed =
-						!checkMemberRole(member.roles, "follow") &&
-						!checkMemberRole(member.roles, "ignore");
-					if (!db.settings.get(guildID, "configuration.followOnlyChannel")) {
-						if (!checkThread(threadChannel, "ignore") && roleIsAllowed)
-							return addUserToThread(threadChannel, member);
-					} else {
-						if (roleIsAllowed && checkThread(threadChannel, "follow"))
-							return addUserToThread(threadChannel, member);
-					}
-					return Promise.resolve();
+					if (isThreadTracked(threadChannel))
+						return addUserToThread(threadChannel, member);
 				};
 			}
 		);

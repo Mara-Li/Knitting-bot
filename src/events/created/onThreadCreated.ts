@@ -3,7 +3,7 @@ import db from "../../database";
 import { getTranslation } from "../../i18n";
 import { discordLogs, updateCache } from "../../utils";
 import { addRoleAndUserToThread } from "../../utils/add";
-import { checkThread } from "../../utils/data_check";
+import { isThreadTracked } from "../../utils/data_check";
 /**
  * @param {Client} client - Discord.js Client
  * @returns {void}
@@ -39,10 +39,6 @@ export default (client: Client): void => {
 		 * Update the cache
 		 */
 		await updateCache(thread.guild);
-		if (!db.settings.get(guild, "configuration.followOnlyChannel")) {
-			if (!checkThread(thread, "ignore")) await addRoleAndUserToThread(thread);
-		} else {
-			if (checkThread(thread, "follow")) await addRoleAndUserToThread(thread);
-		}
+		if (isThreadTracked(thread)) await addRoleAndUserToThread(thread);
 	});
 };

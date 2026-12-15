@@ -4,12 +4,7 @@ import { getTranslation } from "../../i18n";
 import { discordLogs } from "../../utils";
 import { addUserToThread } from "../../utils/add";
 import { runWithConcurrency } from "../../utils/concurrency";
-import {
-	checkMemberRole,
-	checkMemberRoleIn,
-	checkRoleIn,
-	checkThread,
-} from "../../utils/data_check";
+import { checkRoleIn, isThreadTracked } from "../../utils/data_check";
 
 export default (client: Djs.Client): void => {
 	client.on("guildMemberUpdate", async (oldMember, newMember) => {
@@ -47,57 +42,27 @@ export default (client: Djs.Client): void => {
 			);
 			const guild = newMember.guild;
 			const channels = guild.channels.cache.filter((channel) => channel.isThread());
-			const followOnlyChannelEnabled =
-				db.settings.get(guildID, "configuration.followOnlyChannel") ??
-				db.defaultValues.configuration.followOnlyChannel;
 
-			// Collect promises to add users to threads so we can run them in parallel
-			const tasks: Array<() => Promise<unknown>> = [];
-			const toAdd: string[] = [];
+			const tasks: Array<() => Promise<boolean>> = [];
+			const candidates: string[] = [];
 			for (const threadChannel of channels.values()) {
-				toAdd.push(threadChannel.id);
-				const updatedRoleAllowed = updatedRoles.filter((role) => {
-					return checkRoleIn("follow", role, threadChannel);
-				});
-				const ignoredUpdatedRole = updatedRoles.filter((role) => {
-					return checkRoleIn("ignore", role, threadChannel);
-				});
-				/*
-				 * If no updated role is in follow roles or the role is ignored, continue to the next thread
-				 */
-				if (updatedRoleAllowed.size === 0 || ignoredUpdatedRole.size > 0) continue;
-				/**
-				 * If checkMemberRoleInFollowed is true, ignore the two others condition and add the member to the thread
-				 * Else, check the two others condition and add the member to the thread if they are true
-				 */
-
-				let roleIsAllowed = true;
-				if (!checkMemberRoleIn("follow", newMember.roles, threadChannel)) {
-					roleIsAllowed =
-						checkMemberRole(newMember.roles, "follow") &&
-						!checkMemberRole(newMember.roles, "ignore") &&
-						checkMemberRoleIn("ignore", newMember.roles, threadChannel);
-				}
-
-				let shouldAddUser = false;
-				if (!followOnlyChannelEnabled) {
-					/**
-					 * followOnlyChannel is disabled && followOnlyRole can be enabled or disabled
-					 */
-					shouldAddUser = !checkThread(threadChannel, "ignore") && roleIsAllowed;
-				} else {
-					/**
-					 * followOnlyChannel is enabled && followOnlyRole can be enabled or disabled
-					 */
-					shouldAddUser = roleIsAllowed && checkThread(threadChannel, "follow");
-				}
-
-				if (shouldAddUser)
-					tasks.push(async () => addUserToThread(threadChannel, newMember));
+				if (!isThreadTracked(threadChannel)) continue;
+				const relevantRole = updatedRoles.some(
+					(role) =>
+						checkRoleIn("follow", role, threadChannel) &&
+						!checkRoleIn("ignore", role, threadChannel)
+				);
+				if (!relevantRole) continue;
+				// Member-level rules (ignored roles, followed roles…) are checked in addUserToThread
+				candidates.push(threadChannel.id);
+				tasks.push(async () => addUserToThread(threadChannel, newMember));
 			}
 
 			if (tasks.length > 0) {
 				const results = await runWithConcurrency(tasks, 3);
+				const toAdd = candidates.filter(
+					(_, i) => results[i].status === "fulfilled" && results[i].value
+				);
 				if (toAdd.length > 0) {
 					const formattedToAdd =
 						toAdd.length === 1

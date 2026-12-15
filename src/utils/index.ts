@@ -9,7 +9,7 @@ import {
 import db from "../database";
 import { addRoleAndUserToThread } from "./add";
 import { runWithConcurrency } from "./concurrency";
-import { checkThread } from "./data_check";
+import { isThreadTracked } from "./data_check";
 
 /**
  * Send logs to the configured Discord channel
@@ -209,15 +209,8 @@ export async function resolveChannelsByIds<T extends { type: number }>(
 	return resolved;
 }
 
-export async function updateThread(
-	followOnlyChannelEnabled: boolean,
-	thread: TextThreadChannel
-) {
-	const shouldUpdate = followOnlyChannelEnabled
-		? checkThread(thread, "follow")
-		: !checkThread(thread, "ignore");
-
-	if (shouldUpdate) {
+export async function updateThread(thread: TextThreadChannel) {
+	if (isThreadTracked(thread)) {
 		try {
 			await addRoleAndUserToThread(thread);
 		} catch (error) {
