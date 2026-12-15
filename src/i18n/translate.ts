@@ -1,6 +1,7 @@
 import * as Djs from "discord.js";
 import { default as i18next } from "i18next";
 import db from "../database";
+import type { TranslationKey } from "../interfaces";
 import EnglishUS from "./locales/en.json" with { type: "json" };
 import French from "./locales/fr.json" with { type: "json" };
 
@@ -30,7 +31,7 @@ export enum LocalePrimary {
 	English = "English",
 }
 
-export function cmdLn(key: string, lowercase = false) {
+export function cmdLn(key: TranslationKey, lowercase = false) {
 	const localized: Djs.LocalizationMap = {};
 	const allValidLocale = Object.entries(Djs.Locale);
 	const allTranslatedLanguages = Object.keys(resources).filter(

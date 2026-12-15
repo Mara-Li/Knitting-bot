@@ -120,7 +120,7 @@ export function createPaginationButtons(
 	mode: "follow" | "ignore",
 	page: number,
 	hasMore: boolean,
-	ul: (key: string) => string
+	ul: Translation
 ) {
 	const buttons = [];
 

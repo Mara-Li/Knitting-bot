@@ -6,6 +6,7 @@ import {
 	type Configuration,
 	TIMEOUT,
 	type Translation,
+	type TranslationKey,
 } from "../interfaces";
 import { commandMention } from "../utils";
 import { describeBehavior } from "../utils/behavior";
@@ -521,7 +522,7 @@ function autoSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 	const config = getConfig(guild.id);
 	const locked = closed || config.manualMode;
 	const note = config.manualMode ? ul("panel.auto.locked") : undefined;
-	const events: [(typeof AUTO_KEYS)[number], string, string][] = [
+	const events: [(typeof AUTO_KEYS)[number], TranslationKey, TranslationKey][] = [
 		["onThreadCreated", "configuration.thread.name", "panel.auto.thread"],
 		["onChannelUpdate", "configuration.channel.name", "panel.auto.channel"],
 		["onMemberUpdate", "configuration.member.name", "panel.auto.member"],
