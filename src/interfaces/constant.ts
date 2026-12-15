@@ -17,3 +17,8 @@ export const INFO_EMOJI = {
 	github: process.env.GITHUB_EMOJI ?? "1125070689146261544",
 	kofi: process.env.KOFI ?? "1125076879683100692",
 };
+/** Lists cleaned of deleted roles and channels */
+export const PRUNED_LISTS = ["role", "channel", "category", "forum", "thread"] as const;
+export const PRUNE_INTERVAL = 24 * 60 * 60 * 1000;
+/** Cooldown in ms to prevent duplicate cache updates */
+export const CACHE_UPDATE_COOLDOWN = 5000;

@@ -2,55 +2,36 @@ import * as Djs from "discord.js";
 import db from "../database";
 import { getUl } from "../i18n";
 import {
+	AUTO_KEYS,
+	BULK_FIELDS,
+	CHANNEL_KEYS,
+	CHANNEL_TYPES,
+	type ChannelKey,
 	type CommandMode,
 	type Configuration,
+	DEFAULT_MESSAGE,
+	FILTER_LISTS,
+	LANGUAGES,
+	LISTS,
+	type ListKind,
+	type ListRef,
+	LOG_CHANNEL_TYPES,
+	MAX_LINES,
+	MAX_SELECT,
+	NO_MENTIONS,
+	PAGE_EMOJI,
+	PAGES,
+	PANEL_PREFIX,
+	type PanelPage,
+	type PanelState,
 	TIMEOUT,
+	TOGGLE_KEYS,
+	type ToggleKey,
 	type Translation,
 	type TranslationKey,
 } from "../interfaces";
 import { commandMention } from "../utils";
 import { describeBehavior } from "../utils/behavior";
-
-export type PanelPage = "modes" | "auto" | "lists" | "general";
-
-const PAGES: PanelPage[] = ["modes", "lists", "auto", "general"];
-const PAGE_EMOJI: Record<PanelPage, string> = {
-	auto: "⚡",
-	general: "⚙️",
-	lists: "📋",
-	modes: "🎯",
-};
-
-type ToggleKey = keyof Pick<
-	Configuration,
-	| "followOnlyRole"
-	| "followOnlyChannel"
-	| "followOnlyRoleIn"
-	| "manualMode"
-	| "onThreadCreated"
-	| "onChannelUpdate"
-	| "onMemberUpdate"
-	| "onNewMember"
->;
-
-const AUTO_KEYS = [
-	"onThreadCreated",
-	"onChannelUpdate",
-	"onMemberUpdate",
-	"onNewMember",
-] as const satisfies ToggleKey[];
-
-const TOGGLE_KEYS: ToggleKey[] = [
-	"followOnlyRole",
-	"followOnlyChannel",
-	"followOnlyRoleIn",
-	"manualMode",
-	...AUTO_KEYS,
-];
-
-const PREFIX = "panel";
-// Lists contain role mentions: never ping them
-const NO_MENTIONS: Djs.MessageMentionOptions = { parse: [] };
 
 function getConfig(guildId: string): Configuration {
 	return db.settings.get(guildId, "configuration") ?? db.defaultValues.configuration;
@@ -90,38 +71,6 @@ function toggle(guild: Djs.Guild, key: ToggleKey, ul: Translation): string | und
 	db.settings.set(guild.id, value, `configuration.${key}`);
 }
 
-const CHANNEL_KEYS = ["category", "channel", "forum", "thread"] as const;
-type ChannelKey = (typeof CHANNEL_KEYS)[number];
-const MAX_SELECT = 25;
-const MAX_LINES = 15;
-
-type ListKind = "roles" | "channels" | "roleIn";
-type ListRef = { mode: CommandMode; kind: ListKind };
-const LISTS: ListRef[] = [
-	{ kind: "roles", mode: "follow" },
-	{ kind: "channels", mode: "follow" },
-	{ kind: "roleIn", mode: "follow" },
-	{ kind: "roles", mode: "ignore" },
-	{ kind: "channels", mode: "ignore" },
-	{ kind: "roleIn", mode: "ignore" },
-];
-
-export type PanelState = {
-	page: PanelPage;
-	list: ListRef;
-	listPage: number;
-	roleId?: string;
-	showInactive?: boolean;
-};
-
-const CHANNEL_TYPES = [
-	Djs.ChannelType.GuildCategory,
-	Djs.ChannelType.GuildText,
-	Djs.ChannelType.GuildForum,
-	Djs.ChannelType.PublicThread,
-	Djs.ChannelType.PrivateThread,
-];
-
 function channelKey(type: Djs.ChannelType | undefined): ChannelKey | undefined {
 	switch (type) {
 		case Djs.ChannelType.GuildCategory:
@@ -156,12 +105,6 @@ export function defaultList(guildId: string): ListRef {
 	if (config.followOnlyChannel) return { kind: "channels", mode: "follow" };
 	return { kind: "roles", mode: "ignore" };
 }
-
-const FILTER_LISTS: Partial<Record<ToggleKey, ListRef>> = {
-	followOnlyChannel: { kind: "channels", mode: "follow" },
-	followOnlyRole: { kind: "roles", mode: "follow" },
-	followOnlyRoleIn: { kind: "roleIn", mode: "follow" },
-};
 
 function followCount(guildId: string, kind: ListKind) {
 	const follow = db.settings.get(guildId, "follow");
@@ -350,7 +293,7 @@ function addListsPage(
 	container.addActionRowComponents(
 		new Djs.ActionRowBuilder<Djs.StringSelectMenuBuilder>().addComponents(
 			new Djs.StringSelectMenuBuilder()
-				.setCustomId(`${PREFIX}:list`)
+				.setCustomId(`${PANEL_PREFIX}:list`)
 				.setPlaceholder(ul("panel.lists.choose"))
 				.setDisabled(closed)
 				.addOptions(options)
@@ -377,7 +320,7 @@ function addListsPage(
 		container.addActionRowComponents(
 			new Djs.ActionRowBuilder<Djs.RoleSelectMenuBuilder>().addComponents(
 				new Djs.RoleSelectMenuBuilder()
-					.setCustomId(`${PREFIX}:roleInRole`)
+					.setCustomId(`${PANEL_PREFIX}:roleInRole`)
 					.setPlaceholder(ul("panel.lists.roleInPick"))
 					.setMinValues(0)
 					.setMaxValues(1)
@@ -392,7 +335,7 @@ function addListsPage(
 	const pages = paginate(visible);
 	const page = Math.min(state.listPage, pages.length - 1);
 	state.listPage = page;
-	const itemsId = `${PREFIX}:items:${listKey(list)}:${page}`;
+	const itemsId = `${PANEL_PREFIX}:items:${listKey(list)}:${page}`;
 	const placeholder =
 		list.kind === "roles"
 			? ul("panel.lists.rolesPlaceholder")
@@ -421,24 +364,24 @@ function addListsPage(
 	if (pages.length > 1)
 		buttons.addComponents(
 			new Djs.ButtonBuilder()
-				.setCustomId(`${PREFIX}:listPage:prev`)
+				.setCustomId(`${PANEL_PREFIX}:listPage:prev`)
 				.setStyle(Djs.ButtonStyle.Secondary)
 				.setLabel("◀")
 				.setDisabled(closed || page === 0),
 			new Djs.ButtonBuilder()
-				.setCustomId(`${PREFIX}:listPage:current`)
+				.setCustomId(`${PANEL_PREFIX}:listPage:current`)
 				.setStyle(Djs.ButtonStyle.Secondary)
 				.setLabel(ul("panel.lists.page", { page: page + 1, total: pages.length }))
 				.setDisabled(true),
 			new Djs.ButtonBuilder()
-				.setCustomId(`${PREFIX}:listPage:next`)
+				.setCustomId(`${PANEL_PREFIX}:listPage:next`)
 				.setStyle(Djs.ButtonStyle.Secondary)
 				.setLabel("▶")
 				.setDisabled(closed || page === pages.length - 1)
 		);
 	buttons.addComponents(
 		new Djs.ButtonBuilder()
-			.setCustomId(`${PREFIX}:bulk`)
+			.setCustomId(`${PANEL_PREFIX}:bulk`)
 			.setStyle(Djs.ButtonStyle.Primary)
 			.setEmoji("➕")
 			.setLabel(ul("panel.lists.bulk.button"))
@@ -455,7 +398,7 @@ function toggleButton(
 	disabled: boolean
 ) {
 	return new Djs.ButtonBuilder()
-		.setCustomId(`${PREFIX}:toggle:${key}`)
+		.setCustomId(`${PANEL_PREFIX}:toggle:${key}`)
 		.setStyle(enabled ? Djs.ButtonStyle.Success : Djs.ButtonStyle.Secondary)
 		.setLabel(enabled ? ul("common.enabled") : ul("common.disabled"))
 		.setDisabled(disabled);
@@ -551,19 +494,6 @@ function autoSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 	];
 }
 
-const LOG_CHANNEL_TYPES = [
-	Djs.ChannelType.GuildText,
-	Djs.ChannelType.GuildAnnouncement,
-	Djs.ChannelType.AnnouncementThread,
-	Djs.ChannelType.PublicThread,
-	Djs.ChannelType.PrivateThread,
-];
-const LANGUAGES = [
-	{ label: "Français", value: Djs.Locale.French },
-	{ label: "English", value: Djs.Locale.EnglishUS },
-];
-const DEFAULT_MESSAGE = "_ _";
-
 function addGeneralPage(
 	container: Djs.ContainerBuilder,
 	guild: Djs.Guild,
@@ -578,7 +508,7 @@ function addGeneralPage(
 	container.addActionRowComponents(
 		new Djs.ActionRowBuilder<Djs.ChannelSelectMenuBuilder>().addComponents(
 			new Djs.ChannelSelectMenuBuilder()
-				.setCustomId(`${PREFIX}:log`)
+				.setCustomId(`${PANEL_PREFIX}:log`)
 				.setPlaceholder(ul("panel.general.log.placeholder"))
 				.setChannelTypes(...LOG_CHANNEL_TYPES)
 				.setMinValues(0)
@@ -593,7 +523,7 @@ function addGeneralPage(
 	container.addActionRowComponents(
 		new Djs.ActionRowBuilder<Djs.StringSelectMenuBuilder>().addComponents(
 			new Djs.StringSelectMenuBuilder()
-				.setCustomId(`${PREFIX}:language`)
+				.setCustomId(`${PANEL_PREFIX}:language`)
 				.setDisabled(closed)
 				.addOptions(
 					LANGUAGES.map((l) => ({
@@ -611,7 +541,7 @@ function addGeneralPage(
 			ul("panel.general.pin.title"),
 			ul("panel.general.pin.desc"),
 			new Djs.ButtonBuilder()
-				.setCustomId(`${PREFIX}:pin`)
+				.setCustomId(`${PANEL_PREFIX}:pin`)
 				.setStyle(config.pin ? Djs.ButtonStyle.Success : Djs.ButtonStyle.Secondary)
 				.setLabel(config.pin ? ul("common.enabled") : ul("common.disabled"))
 				.setDisabled(closed)
@@ -620,7 +550,7 @@ function addGeneralPage(
 			ul("panel.general.message.title"),
 			`${ul("panel.general.message.desc")}\n>>> ${Djs.escapeMarkdown(message)}`,
 			new Djs.ButtonBuilder()
-				.setCustomId(`${PREFIX}:message`)
+				.setCustomId(`${PANEL_PREFIX}:message`)
 				.setStyle(Djs.ButtonStyle.Primary)
 				.setLabel(ul("panel.general.message.edit"))
 				.setDisabled(closed)
@@ -628,11 +558,9 @@ function addGeneralPage(
 	);
 }
 
-const BULK_FIELDS = 5;
-
 function bulkModal(list: ListRef, ul: Translation) {
 	const modal = new Djs.ModalBuilder()
-		.setCustomId(`${PREFIX}:bulkModal`)
+		.setCustomId(`${PANEL_PREFIX}:bulkModal`)
 		.setTitle(ul("panel.lists.bulk.title"));
 	for (let n = 0; n < BULK_FIELDS; n++) {
 		const label = new Djs.LabelBuilder().setLabel(
@@ -672,7 +600,7 @@ function messageModal(guild: Djs.Guild, ul: Translation) {
 		.setPlaceholder(DEFAULT_MESSAGE);
 	if (current && current !== DEFAULT_MESSAGE) input.setValue(current);
 	return new Djs.ModalBuilder()
-		.setCustomId(`${PREFIX}:messageModal`)
+		.setCustomId(`${PANEL_PREFIX}:messageModal`)
 		.setTitle(ul("panel.general.message.title"))
 		.addLabelComponents(
 			new Djs.LabelBuilder()
@@ -742,7 +670,7 @@ export function renderPanel(
 	const navigation =
 		new Djs.ActionRowBuilder<Djs.StringSelectMenuBuilder>().addComponents(
 			new Djs.StringSelectMenuBuilder()
-				.setCustomId(`${PREFIX}:page`)
+				.setCustomId(`${PANEL_PREFIX}:page`)
 				.setPlaceholder(ul("panel.page.placeholder"))
 				.addOptions(
 					PAGES.map((p) => ({
@@ -789,7 +717,8 @@ export async function openPanel(
 	const message = await interaction.fetchReply();
 
 	const collector = message.createMessageComponentCollector({
-		filter: (i) => i.user.id === interaction.user.id && i.customId.startsWith(PREFIX),
+		filter: (i) =>
+			i.user.id === interaction.user.id && i.customId.startsWith(PANEL_PREFIX),
 		idle: TIMEOUT,
 	});
 
@@ -818,7 +747,8 @@ export async function openPanel(
 			const submit = await i
 				.awaitModalSubmit({
 					filter: (m) =>
-						m.customId === `${PREFIX}:messageModal` && m.user.id === interaction.user.id,
+						m.customId === `${PANEL_PREFIX}:messageModal` &&
+						m.user.id === interaction.user.id,
 					time: TIMEOUT,
 				})
 				.catch(() => undefined);
@@ -841,7 +771,8 @@ export async function openPanel(
 			const submit = await i
 				.awaitModalSubmit({
 					filter: (m) =>
-						m.customId === `${PREFIX}:bulkModal` && m.user.id === interaction.user.id,
+						m.customId === `${PANEL_PREFIX}:bulkModal` &&
+						m.user.id === interaction.user.id,
 					time: TIMEOUT,
 				})
 				.catch(() => undefined);

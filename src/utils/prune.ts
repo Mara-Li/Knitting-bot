@@ -1,13 +1,14 @@
 import * as Djs from "discord.js";
 import db from "../database";
 import { getTranslation } from "../i18n";
-import type { CommandMode, IgnoreFollow } from "../interfaces";
+import {
+	COMMAND_MODES,
+	type IgnoreFollow,
+	PRUNE_INTERVAL,
+	PRUNED_LISTS,
+} from "../interfaces";
 import { runWithConcurrency } from "./concurrency";
 import { discordLogs } from "./index";
-
-const MODES: CommandMode[] = ["follow", "ignore"];
-const ID_LISTS = ["role", "channel", "category", "forum", "thread"] as const;
-const PRUNE_INTERVAL = 24 * 60 * 60 * 1000;
 
 /**
  * Remove ids (roles, channels, threads…) from every follow/ignore list of a guild.
@@ -16,11 +17,11 @@ const PRUNE_INTERVAL = 24 * 60 * 60 * 1000;
 export function removeTrackedIds(guildId: string, ids: Set<string>): number {
 	if (ids.size === 0) return 0;
 	let removed = 0;
-	for (const mode of MODES) {
+	for (const mode of COMMAND_MODES) {
 		const data = db.settings.get(guildId, mode) as IgnoreFollow | undefined;
 		if (!data) continue;
 		let changed = 0;
-		for (const key of ID_LISTS) {
+		for (const key of PRUNED_LISTS) {
 			const kept = (data[key] ?? []).filter((id) => !ids.has(id));
 			changed += (data[key]?.length ?? 0) - kept.length;
 			data[key] = kept;
@@ -50,7 +51,7 @@ export function removeTrackedIds(guildId: string, ids: Set<string>): number {
 function referencedIds(guildId: string) {
 	const roles = new Set<string>();
 	const channels = new Set<string>();
-	for (const mode of MODES) {
+	for (const mode of COMMAND_MODES) {
 		const data = db.settings.get(guildId, mode) as IgnoreFollow | undefined;
 		if (!data) continue;
 		for (const id of data.role ?? []) roles.add(id);

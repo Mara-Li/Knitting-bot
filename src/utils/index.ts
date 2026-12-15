@@ -7,6 +7,7 @@ import {
 	type TextThreadChannel,
 } from "discord.js";
 import db from "../database";
+import { CACHE_UPDATE_COOLDOWN } from "../interfaces";
 import { addRoleAndUserToThread } from "./add";
 import { runWithConcurrency } from "./concurrency";
 import { isThreadTracked } from "./data_check";
@@ -38,11 +39,6 @@ export async function discordLogs(
 		console.warn("Failed to send log message:", error);
 	}
 }
-
-/**
- * Cooldown period in milliseconds to prevent duplicate cache updates
- */
-const CACHE_UPDATE_COOLDOWN = 5000; // 5 seconds
 
 /**
  * Map to keep track of in-flight member fetch promises per guild.
