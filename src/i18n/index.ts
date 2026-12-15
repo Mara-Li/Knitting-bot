@@ -9,4 +9,3 @@ await i18next.init({
 	resources,
 	returnNull: false,
 });
-

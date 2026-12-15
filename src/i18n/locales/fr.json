@@ -310,6 +310,30 @@
 			"thread": "Ajoute les membres à la création d'un fil."
 		},
 		"expired": "Panneau fermé. Utilisez {{- cmd}} pour le rouvrir.",
+		"lists": {
+			"channelsPlaceholder": "Choisir des catégories, salons, forums ou fils",
+			"follow": {
+				"channels": "Salons suivis",
+				"channelsDesc": "Seuls ces fils, et les fils de ces salons, forums et catégories, sont mis à jour.",
+				"roles": "Rôles suivis",
+				"rolesDesc": "Seuls les membres ayant l'un de ces rôles sont ajoutés."
+			},
+			"hidden": "{{- count}} élément(s) non affiché(s) ici (fils archivés ou salons supprimés) sont conservés.",
+			"ignore": {
+				"channels": "Salons ignorés",
+				"channelsDesc": "Ces fils, et les fils de ces salons, forums et catégories, ne sont jamais mis à jour.",
+				"roles": "Rôles ignorés",
+				"rolesDesc": "Les membres ayant l'un de ces rôles ne sont jamais ajoutés."
+			},
+			"intro": "Choisissez les rôles et salons utilisés par les modes actuels. Les changements sont enregistrés immédiatement.",
+			"moved": {
+				"follow": "ℹ️ Retiré(s) de la liste des suivis : {{- items}}",
+				"ignore": "ℹ️ Retiré(s) de la liste des ignorés : {{- items}}"
+			},
+			"roleIn": "En mode **{{- name}}**, chaque rôle est associé à ses salons avec {{- cmd}}.",
+			"rolesPlaceholder": "Choisir des rôles",
+			"tooMany": "Plus de 25 éléments : utilisez {{- cmd}}, qui gère la pagination."
+		},
 		"missingAuditLog": "⚠️ Knitting a besoin de la permission **Voir les logs du serveur** pour suivre les changements de rôles.",
 		"modes": {
 			"channel": "Seuls les fils des salons suivis sont mis à jour. Choisissez-les avec {{- cmd}}.",
@@ -321,6 +345,7 @@
 		},
 		"page": {
 			"auto": "Mises à jour automatiques",
+			"lists": "Suivis et exclusions",
 			"modes": "Modes de suivi",
 			"placeholder": "Choisir une page"
 		},

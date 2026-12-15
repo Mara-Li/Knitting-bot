@@ -310,6 +310,30 @@
 			"thread": "Adds members when a thread is created."
 		},
 		"expired": "Panel closed. Run {{- cmd}} to open it again.",
+		"lists": {
+			"channelsPlaceholder": "Select categories, channels, forums or threads",
+			"follow": {
+				"channels": "Followed channels",
+				"channelsDesc": "Only these threads, and the threads of these channels, forums and categories, are updated.",
+				"roles": "Followed roles",
+				"rolesDesc": "Only members with one of these roles are added."
+			},
+			"hidden": "{{- count}} item(s) not shown here (archived threads or deleted channels) are kept.",
+			"ignore": {
+				"channels": "Ignored channels",
+				"channelsDesc": "These threads, and the threads of these channels, forums and categories, are never updated.",
+				"roles": "Ignored roles",
+				"rolesDesc": "Members with one of these roles are never added."
+			},
+			"intro": "Pick the roles and channels used by the current modes. Changes are saved right away.",
+			"moved": {
+				"follow": "ℹ️ Removed from the followed list: {{- items}}",
+				"ignore": "ℹ️ Removed from the ignored list: {{- items}}"
+			},
+			"roleIn": "In **{{- name}}** mode, each role is linked to its channels with {{- cmd}}.",
+			"rolesPlaceholder": "Select roles",
+			"tooMany": "More than 25 items: use {{- cmd}}, which supports pagination."
+		},
 		"missingAuditLog": "⚠️ Knitting needs the **View Audit Log** permission to follow member role changes.",
 		"modes": {
 			"channel": "Only threads in followed channels are updated. Pick them with {{- cmd}}.",
@@ -321,6 +345,7 @@
 		},
 		"page": {
 			"auto": "Automatic updates",
+			"lists": "Follow & ignore lists",
 			"modes": "Follow modes",
 			"placeholder": "Choose a page"
 		},

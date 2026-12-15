@@ -1,11 +1,18 @@
 import * as Djs from "discord.js";
 import db from "../database";
 import { getUl } from "../i18n";
-import { type Configuration, TIMEOUT, type Translation } from "../interfaces";
+import {
+	type CommandMode,
+	type Configuration,
+	TIMEOUT,
+	type Translation,
+} from "../interfaces";
 import { commandMention } from "../utils";
 import { describeBehavior } from "../utils/behavior";
 
-export type PanelPage = "modes" | "auto";
+export type PanelPage = "modes" | "auto" | "lists";
+
+const PAGES: PanelPage[] = ["modes", "lists", "auto"];
 
 type ToggleKey = keyof Pick<
 	Configuration,
@@ -72,6 +79,178 @@ function toggle(guild: Djs.Guild, key: ToggleKey, ul: Translation): string | und
 	if (key === "onMemberUpdate" && value && !hasAuditLog(guild))
 		return ul("panel.missingAuditLog");
 	db.settings.set(guild.id, value, `configuration.${key}`);
+}
+
+const CHANNEL_KEYS = ["category", "channel", "forum", "thread"] as const;
+type ChannelKey = (typeof CHANNEL_KEYS)[number];
+const MAX_SELECT = 25;
+
+function channelKey(type: Djs.ChannelType): ChannelKey | undefined {
+	switch (type) {
+		case Djs.ChannelType.GuildCategory:
+			return "category";
+		case Djs.ChannelType.GuildText:
+			return "channel";
+		case Djs.ChannelType.GuildForum:
+			return "forum";
+		case Djs.ChannelType.PublicThread:
+		case Djs.ChannelType.PrivateThread:
+			return "thread";
+	}
+}
+
+function opposite(mode: CommandMode): CommandMode {
+	return mode === "follow" ? "ignore" : "follow";
+}
+
+function trackedChannelIds(guildId: string, mode: CommandMode) {
+	return CHANNEL_KEYS.flatMap((key) => db.getMaps(mode, key, guildId));
+}
+
+/** Lists edited by the panel: the one actually used by the current modes. */
+function listModes(guildId: string) {
+	const config = getConfig(guildId);
+	return {
+		channels: (config.followOnlyChannel ? "follow" : "ignore") as CommandMode,
+		roles: config.followOnlyRoleIn
+			? undefined
+			: ((config.followOnlyRole ? "follow" : "ignore") as CommandMode),
+	};
+}
+
+function movedWarning(ul: Translation, from: CommandMode, items: string[]) {
+	if (items.length === 0) return;
+	return ul(`panel.lists.moved.${from}`, { items: items.join(", ") });
+}
+
+function saveRoles(
+	guild: Djs.Guild,
+	mode: CommandMode,
+	values: string[],
+	ul: Translation
+) {
+	const ids = values.filter((id) => id !== guild.id);
+	const other = opposite(mode);
+	const otherIds = db.settings.get(guild.id, `${other}.role`) ?? [];
+	const moved = otherIds.filter((id) => ids.includes(id));
+	if (moved.length > 0)
+		db.settings.set(
+			guild.id,
+			otherIds.filter((id) => !moved.includes(id)),
+			`${other}.role`
+		);
+	db.settings.set(guild.id, ids, `${mode}.role`);
+	return movedWarning(ul, other, moved.map(Djs.roleMention));
+}
+
+function saveChannels(
+	guild: Djs.Guild,
+	mode: CommandMode,
+	selected: Djs.ChannelSelectMenuInteraction["channels"],
+	ul: Translation
+) {
+	const lists: Record<ChannelKey, string[]> = {
+		category: [],
+		channel: [],
+		forum: [],
+		thread: [],
+	};
+	for (const channel of selected.values()) {
+		const key = channelKey(channel.type);
+		if (key) lists[key].push(channel.id);
+	}
+	// Ids the select couldn't show (archived threads…) are kept as is
+	for (const key of CHANNEL_KEYS)
+		for (const id of db.getMaps(mode, key, guild.id))
+			if (!guild.channels.cache.has(id)) lists[key].push(id);
+
+	const other = opposite(mode);
+	const moved: string[] = [];
+	for (const key of CHANNEL_KEYS) {
+		const otherIds = db.getMaps(other, key, guild.id);
+		const conflicts = otherIds.filter((id) => selected.has(id));
+		if (conflicts.length === 0) continue;
+		moved.push(...conflicts);
+		db.setTrackedItem(
+			other,
+			key,
+			guild.id,
+			otherIds.filter((id) => !conflicts.includes(id))
+		);
+	}
+	for (const key of CHANNEL_KEYS) db.setTrackedItem(mode, key, guild.id, lists[key]);
+	return movedWarning(ul, other, moved.map(Djs.channelMention));
+}
+
+function addListsPage(
+	container: Djs.ContainerBuilder,
+	guild: Djs.Guild,
+	ul: Translation,
+	closed: boolean
+) {
+	const client = guild.client;
+	const text = (content: string) =>
+		container.addTextDisplayComponents(new Djs.TextDisplayBuilder().setContent(content));
+	const tooMany = (mode: CommandMode, sub: string) =>
+		text(`-# ${ul("panel.lists.tooMany", { cmd: commandMention(client, mode, sub) })}`);
+	const modes = listModes(guild.id);
+
+	if (!modes.roles) {
+		text(
+			ul("panel.lists.roleIn", {
+				cmd: commandMention(client, "follow", "specific"),
+				name: ul("configuration.roleIn.name"),
+			})
+		);
+	} else {
+		const mode = modes.roles;
+		const ids = db.settings.get(guild.id, `${mode}.role`) ?? [];
+		text(
+			`**${ul(`panel.lists.${mode}.roles`)}**\n${ul(`panel.lists.${mode}.rolesDesc`)}`
+		);
+		if (ids.length > MAX_SELECT) tooMany(mode, "role");
+		else
+			container.addActionRowComponents(
+				new Djs.ActionRowBuilder<Djs.RoleSelectMenuBuilder>().addComponents(
+					new Djs.RoleSelectMenuBuilder()
+						.setCustomId(`${PREFIX}:roles:${mode}`)
+						.setPlaceholder(ul("panel.lists.rolesPlaceholder"))
+						.setMinValues(0)
+						.setMaxValues(MAX_SELECT)
+						.setDefaultRoles(ids.filter((id) => guild.roles.cache.has(id)))
+						.setDisabled(closed)
+				)
+			);
+	}
+
+	const mode = modes.channels;
+	const ids = trackedChannelIds(guild.id, mode);
+	const visible = ids.filter((id) => guild.channels.cache.has(id));
+	text(
+		`**${ul(`panel.lists.${mode}.channels`)}**\n${ul(`panel.lists.${mode}.channelsDesc`)}`
+	);
+	if (visible.length > MAX_SELECT) tooMany(mode, "channel");
+	else
+		container.addActionRowComponents(
+			new Djs.ActionRowBuilder<Djs.ChannelSelectMenuBuilder>().addComponents(
+				new Djs.ChannelSelectMenuBuilder()
+					.setCustomId(`${PREFIX}:channels:${mode}`)
+					.setPlaceholder(ul("panel.lists.channelsPlaceholder"))
+					.setChannelTypes(
+						Djs.ChannelType.GuildCategory,
+						Djs.ChannelType.GuildText,
+						Djs.ChannelType.GuildForum,
+						Djs.ChannelType.PublicThread,
+						Djs.ChannelType.PrivateThread
+					)
+					.setMinValues(0)
+					.setMaxValues(MAX_SELECT)
+					.setDefaultChannels(visible)
+					.setDisabled(closed)
+			)
+		);
+	const hidden = ids.length - visible.length;
+	if (hidden > 0) text(`-# ${ul("panel.lists.hidden", { count: hidden })}`);
 }
 
 function toggleButton(
@@ -192,10 +371,9 @@ export function renderPanel(
 		new Djs.SeparatorBuilder()
 			.setSpacing(Djs.SeparatorSpacingSize.Small)
 			.setDivider(true);
-	const intro =
-		page === "modes"
-			? ul("panel.modes.intro", { ignore: commandMention(guild.client, "ignore") })
-			: ul("panel.auto.intro");
+	const intro = ul(`panel.${page}.intro`, {
+		ignore: commandMention(guild.client, "ignore"),
+	});
 
 	const container = new Djs.ContainerBuilder()
 		.setAccentColor(0x53dcaa)
@@ -204,12 +382,12 @@ export function renderPanel(
 				`## ${ul("panel.title")} · ${ul(`panel.page.${page}`)}\n${intro}`
 			)
 		)
-		.addSeparatorComponents(separator())
-		.addSectionComponents(
-			...(page === "modes"
-				? modesSections(guild, ul, closed)
-				: autoSections(guild, ul, closed))
-		);
+		.addSeparatorComponents(separator());
+	if (page === "modes")
+		container.addSectionComponents(...modesSections(guild, ul, closed));
+	else if (page === "auto")
+		container.addSectionComponents(...autoSections(guild, ul, closed));
+	else addListsPage(container, guild, ul, closed);
 
 	if (opts.warning)
 		container.addTextDisplayComponents(
@@ -233,14 +411,13 @@ export function renderPanel(
 		return [container];
 	}
 
-	const pages: PanelPage[] = ["modes", "auto"];
 	const navigation =
 		new Djs.ActionRowBuilder<Djs.StringSelectMenuBuilder>().addComponents(
 			new Djs.StringSelectMenuBuilder()
 				.setCustomId(`${PREFIX}:page`)
 				.setPlaceholder(ul("panel.page.placeholder"))
 				.addOptions(
-					pages.map((p) => ({
+					PAGES.map((p) => ({
 						default: p === page,
 						label: ul(`panel.page.${p}`),
 						value: p,
@@ -276,8 +453,14 @@ export async function openPanel(
 
 	collector.on("collect", async (i) => {
 		let warning: string | undefined;
-		if (i.isStringSelectMenu() && i.customId === `${PREFIX}:page`) {
+		const [, action, arg] = i.customId.split(":");
+		const modes = listModes(guild.id);
+		if (i.isStringSelectMenu() && action === "page") {
 			page = i.values[0] as PanelPage;
+		} else if (i.isRoleSelectMenu() && arg === modes.roles) {
+			warning = saveRoles(guild, modes.roles, i.values, ul);
+		} else if (i.isChannelSelectMenu() && arg === modes.channels) {
+			warning = saveChannels(guild, modes.channels, i.channels, ul);
 		} else if (i.isButton()) {
 			const key = i.customId.split(":")[2] as ToggleKey;
 			if (TOGGLE_KEYS.includes(key)) warning = toggle(guild, key, ul);

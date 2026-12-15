@@ -12,7 +12,9 @@ Displays the current modes and allows you to change them. You can:
 - Only follow a specific role.
 - Use the `[@role] for [@channel]` mode, which cannot be used with other modes.
 
-The menu explains each mode and shows the current behavior. A warning is displayed when a mode is enabled but nothing is followed yet (in that case, nobody is added).
+`/config mode` and `/config auto` open the same panel, with three pages: **Follow modes**, **Follow & ignore lists** (pick roles and channels directly, up to 25 items; beyond that, use `/follow` or `/ignore`) and **Automatic updates**.
+
+The panel explains each mode and shows the current behavior. A warning is displayed when a mode is enabled but nothing is followed yet (in that case, nobody is added).
 
 ## `/config auto`
 
