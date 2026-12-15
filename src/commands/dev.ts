@@ -149,9 +149,11 @@ export default {
 			const itemType = interaction.options.getString("item_type");
 			const type = interaction.options.getString("type", true);
 			const guildID = interaction.guild.id;
-			if (type === "all") db.settings.delete(guildID);
-			else if (type === "messageCache") {
-				db.settings.set(guildID, {}, "messageCache");
+			if (type === "all") {
+				db.releaseMessageCache(guildID);
+				db.settings.delete(guildID);
+			} else if (type === "messageCache") {
+				db.clearMessageCache(guildID);
 			} else if (itemType) {
 				if (type === "follow")
 					db.settings.set(guildID, [], `follow.${itemType as IgnoreFollowKey}`);

@@ -5,6 +5,7 @@ export default (client: Client): void => {
 	client.on("guildDelete", async (guild) => {
 		// Remove cache timestamps for this guild to prevent memory leak
 		db.cacheUpdateTimestamps.delete(guild.id);
+		db.releaseMessageCache(guild.id);
 		db.settings.delete(guild.id);
 		//clean up pagination states related to this guild
 		db.roleInStates.sweep((state) => state.guildId === guild.id);

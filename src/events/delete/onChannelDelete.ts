@@ -79,7 +79,7 @@ export default (client: Client): void => {
 			//use cache as fetchActive can't works for deleted channels
 			const threads = textChannel.threads.cache;
 			threads.forEach((thread) => {
-				db.settings.delete(guildID, `messageCache.${thread.id}`);
+				db.forgetMessage(guildID, thread.id);
 			});
 
 			/**
@@ -97,7 +97,7 @@ export default (client: Client): void => {
 			 */
 			const forum = channelGuild as ForumChannel;
 			forum.threads.cache.forEach((thread) => {
-				db.settings.delete(guildID, `messageCache.${thread.id}`);
+				db.forgetMessage(guildID, thread.id);
 			});
 
 			/**

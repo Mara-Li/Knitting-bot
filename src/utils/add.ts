@@ -384,18 +384,17 @@ async function sendAndPin(thread: Djs.ThreadChannel): Promise<Djs.Message> {
 async function fetchMessage(thread: Djs.ThreadChannel): Promise<Djs.Message> {
 	const guildId = thread.guild.id;
 	// Try cache first
-	const cachedId = db.settings.get(guildId, `messageCache.${thread.id}`);
+	const cachedId = db.getCachedMessage(guildId, thread.id);
 	if (cachedId) {
-		try {
-			const message = await thread.messages.fetch(cachedId);
-			// Verify pin status
-			const shouldBePinned = db.settings.get(guildId, "configuration.pin");
-			if (shouldBePinned && !message.pinned) await message.pin();
+		const message = await thread.messages.fetch(cachedId).catch((e) => {
+			if (e instanceof Djs.DiscordAPIError && e.code === 10008)
+				db.forgetMessage(guildId, thread.id);
+		});
+		if (message) {
+			if (db.settings.get(guildId, "configuration.pin") && !message.pinned)
+				await message.pin().catch(() => undefined);
+			db.rememberMessage(guildId, thread.id, message.id);
 			return message;
-		} catch (e) {
-			//only pin error can allow to continue, other should delete the cached message
-			if (e instanceof Djs.DiscordAPIError && e.code !== 30003)
-				db.settings.delete(guildId, `messageCache.${thread.id}`);
 		}
 	}
 
@@ -413,6 +412,6 @@ async function fetchMessage(thread: Djs.ThreadChannel): Promise<Djs.Message> {
 	const message = firstMessage ?? (await sendAndPin(thread));
 
 	// Cache the result
-	db.settings.set(guildId, message.id, `messageCache.${thread.id}`);
+	db.rememberMessage(guildId, thread.id, message.id);
 	return message;
 }

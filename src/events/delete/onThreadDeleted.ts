@@ -7,7 +7,7 @@ export default (client: Client): void => {
 		const guildID = thread.guild.id;
 
 		// Clean up message cache for this thread
-		db.settings.delete(guildID, `messageCache.${thread.id}`);
+		db.forgetMessage(guildID, thread.id);
 		// Remove from thread ID lists
 		const followedThreads = db.getMaps("follow", "thread", guildID);
 		const ignoredThreads = db.getMaps("ignore", "thread", guildID);
