@@ -12,24 +12,6 @@ function trackedChannels(guildId: string, mode: CommandMode) {
 }
 
 /**
- * Explanation of each follow mode, with the command to configure it.
- */
-export function explainModes(client: Djs.Client, ul: Translation) {
-	const roleName = ul("configuration.follow.role.title");
-	const channelName = ul("configuration.follow.thread.title");
-	return [
-		ul("configuration.modeInfo.intro"),
-		"",
-		`- ${ul("configuration.modeInfo.default", { ignore: commandMention(client, "ignore") })}`,
-		`- ${ul("configuration.modeInfo.role", { cmd: commandMention(client, "follow", "role"), name: roleName })}`,
-		`- ${ul("configuration.modeInfo.channel", { cmd: commandMention(client, "follow", "channel"), name: channelName })}`,
-		`- ${ul("configuration.modeInfo.roleIn", { cmd: commandMention(client, "follow", "specific"), name: ul("configuration.roleIn.name") })}`,
-		"",
-		ul("configuration.modeInfo.combine", { channel: channelName, role: roleName }),
-	].join("\n");
-}
-
-/**
  * Plain-language summary of what the bot currently does in the guild.
  */
 export function describeBehavior(guild: Djs.Guild, ul: Translation) {

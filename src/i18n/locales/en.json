@@ -136,19 +136,13 @@
 			}
 		},
 		"modeInfo": {
-			"channel": "**{{- name}}**: only threads in followed channels are updated. Pick them with {{- cmd}}.",
-			"combine": "*{{- role}}* and *{{- channel}}* can be enabled together.",
 			"current": "Current behavior",
-			"default": "**No mode enabled**: everyone who can see a thread is added. Use {{- ignore}} to exclude roles or channels.",
 			"events": {
 				"channel": "channel permission changes",
 				"member": "member role changes",
 				"newMember": "new members",
 				"thread": "thread creation"
 			},
-			"intro": "Modes decide **who** is added and **in which threads**.",
-			"role": "**{{- name}}**: only members with a followed role are added. Pick the roles with {{- cmd}}.",
-			"roleIn": "**{{- name}}**: each role is only added in the channels linked to it with {{- cmd}}. Can't be combined with the other modes.",
 			"warning": {
 				"noChannel": "⚠️ No channel is followed: no thread will be updated. Use {{- cmd}}.",
 				"noRole": "⚠️ No role is followed: nobody will be added. Use {{- cmd}}.",
@@ -304,6 +298,33 @@
 		"updated": {
 			"channel": "Updating {{- number}} threads of {{- child}}"
 		}
+	},
+	"panel": {
+		"auto": {
+			"channel": "Updates the threads of a channel, forum or category when its permissions change.",
+			"intro": "Choose which events update the threads automatically.",
+			"locked": "Disable the manual mode to choose events.",
+			"manual": "Nothing is done automatically: threads are only updated with {{- update}}.",
+			"member": "Adds a member to threads when they get a new role. Requires **View Audit Log**.",
+			"newMember": "Adds new members to the threads they can see.",
+			"thread": "Adds members when a thread is created."
+		},
+		"expired": "Panel closed. Run {{- cmd}} to open it again.",
+		"missingAuditLog": "⚠️ Knitting needs the **View Audit Log** permission to follow member role changes.",
+		"modes": {
+			"channel": "Only threads in followed channels are updated. Pick them with {{- cmd}}.",
+			"conflict": "Can't be combined with {{- other}}.",
+			"count": "{{- count}} followed",
+			"intro": "Modes decide **who** is added and **in which threads**. With no mode enabled, everyone who can see a thread is added (except what is excluded with {{- ignore}}).",
+			"role": "Only members with a followed role are added. Pick the roles with {{- cmd}}.",
+			"roleIn": "Each role is only added in the channels linked to it with {{- cmd}}."
+		},
+		"page": {
+			"auto": "Automatic updates",
+			"modes": "Follow modes",
+			"placeholder": "Choose a page"
+		},
+		"title": "Knitting configuration"
 	},
 	"roleIn": {
 		"button": "Open the menu",

@@ -1,28 +1,15 @@
 /**
- * Configuration menu rework using button
- * Clicking on a button will edit the configuration data:
- * - Enable manual mode {true, false}
- * - follow only-role {true, false}
- * - follow only-channel {true, false}
- * - follow only-role-in {true, false}
- * - Member update {true, false}
- * - Member join {true, false}
- * - Thread created {true, false}
- * - Channel updated
+ * Server configuration. Modes and automatic updates are edited in the panel (menus/panel.ts).
  */
 import * as Djs from "discord.js";
 import db from "../database";
 import { getUl, ln, t } from "../i18n";
-import {
-	CONFIGURATION_KEYS,
-	type ConfigurationKey,
-	type Translation,
-} from "../interfaces";
+import type { Translation } from "../interfaces";
 
 import "../discord_ext.js";
 import dedent from "dedent";
-import { commandMention } from "../utils";
-import { describeBehavior, explainModes } from "../utils/behavior";
+import { openPanel } from "../menus/panel";
+import { describeBehavior } from "../utils/behavior";
 
 export default {
 	data: new Djs.SlashCommandBuilder()
@@ -130,12 +117,12 @@ export default {
 		}
 
 		if (t("configuration.menu.mode.title").toLowerCase() === commands) {
-			await handleModeConfig(interaction, ul);
+			await handleModeConfig(interaction);
 			return;
 		}
 
 		if (t("configuration.menu.autoUpdate.cmd") === commands) {
-			await handleAutoUpdateConfig(interaction, ul);
+			await handleAutoUpdateConfig(interaction);
 			return;
 		}
 
@@ -244,41 +231,15 @@ async function handlePinConfig(
 /**
  * Handle mode configuration
  */
-async function handleModeConfig(
-	interaction: Djs.ChatInputCommandInteraction,
-	ul: Translation
-) {
-	if (!interaction.guild) return;
-
-	const row = reloadButtonMode(interaction.guild.id, ul);
-	const embed = displayModeMenu(interaction.guild, ul);
-
-	await interaction.reply({
-		components: row,
-		embeds: [embed],
-	});
-
-	await setupMessageCollector(interaction, ul);
+async function handleModeConfig(interaction: Djs.ChatInputCommandInteraction) {
+	await openPanel(interaction, "modes");
 }
 
 /**
  * Handle auto-update configuration
  */
-async function handleAutoUpdateConfig(
-	interaction: Djs.ChatInputCommandInteraction,
-	ul: Translation
-) {
-	if (!interaction.guild) return;
-
-	const rows = reloadButtonAuto(interaction.guild.id, ul);
-	const embeds = autoUpdateMenu(interaction.guild, ul);
-
-	await interaction.reply({
-		components: rows,
-		embeds: [embeds],
-	});
-
-	await setupMessageCollector(interaction, ul);
+async function handleAutoUpdateConfig(interaction: Djs.ChatInputCommandInteraction) {
+	await openPanel(interaction, "auto");
 }
 
 /**
@@ -307,375 +268,6 @@ async function handleLocaleConfig(
 			lang: lang.toUpperCase(),
 		})}`,
 	});
-}
-
-/**
- * Setup message component collector for button interactions
- */
-async function setupMessageCollector(
-	interaction: Djs.ChatInputCommandInteraction,
-	ul: Translation
-) {
-	// biome-ignore lint/suspicious/noExplicitAny: we don't know the type
-	const filter = (i: any) => {
-		/** filter on message id */
-		return i.user.id === interaction.user.id;
-	};
-
-	try {
-		const message = await interaction.fetchReply();
-		message
-			.createMessageComponentCollector({ filter, time: 60000 })
-			?.on("collect", async (i) => {
-				await i.deferUpdate();
-				if (CONFIGURATION_KEYS.includes(i.customId))
-					await updateConfig(
-						i.customId as ConfigurationKey,
-						i as Djs.ButtonInteraction,
-						ul
-					);
-			})
-			?.on("end", async () => {
-				await interaction.editReply({ components: [] });
-			});
-	} catch (error) {
-		if (error instanceof Djs.DiscordAPIError && error.code === 10008) {
-			// Message was deleted, no need to log error
-			return;
-		}
-		console.warn(error);
-		await interaction.editReply({ components: [] });
-	}
-}
-
-/**
- * Display Mode menu as an embed
- */
-function displayModeMenu(guild: Djs.Guild, ul: Translation): Djs.EmbedBuilder {
-	const config =
-		db.settings.get(guild.id, "configuration") ?? db.defaultValues.configuration;
-	return new Djs.EmbedBuilder()
-		.setColor("#0099ff")
-		.setTitle(ul("configuration.menu.mode.title"))
-		.setDescription(
-			`${explainModes(guild.client, ul)}\n\n### ${ul("configuration.modeInfo.current")}\n${describeBehavior(guild, ul)}`
-		)
-		.addFields(
-			{
-				inline: true,
-				name: ul("configuration.follow.role.title"),
-				value: enabledOrDisabled(config.followOnlyRole, ul),
-			},
-			{
-				inline: true,
-				name: ul("configuration.follow.thread.title"),
-				value: enabledOrDisabled(config.followOnlyChannel, ul),
-			}
-		)
-		.addFields({ name: "\u200A", value: "\u200A" })
-		.addFields(
-			{
-				inline: true,
-				name: ul("configuration.follow.roleIn"),
-				value: enabledOrDisabled(config.followOnlyRoleIn, ul),
-			},
-			{ inline: true, name: "\u200A", value: "\u200A" }
-		);
-}
-
-function autoUpdateMenu(guild: Djs.Guild, ul: Translation): Djs.EmbedBuilder {
-	const config =
-		db.settings.get(guild.id, "configuration") ?? db.defaultValues.configuration;
-	const desc = [
-		ul("configuration.autoInfo.desc", { update: commandMention(guild.client, "update") }),
-		ul("configuration.autoInfo.auditLog", { name: ul("configuration.member.name") }),
-	].join("\n\n");
-	return new Djs.EmbedBuilder()
-		.setColor("#0099ff")
-		.setTitle(ul("configuration.menu.autoUpdate.title"))
-		.setDescription(desc)
-		.addFields(
-			{
-				inline: true,
-				name: ul("configuration.channel.title"),
-				value: enabledOrDisabled(config.onChannelUpdate, ul),
-			},
-			{
-				inline: true,
-				name: ul("configuration.member.title"),
-				value: enabledOrDisabled(config.onMemberUpdate, ul),
-			}
-		)
-		.addFields({ name: "\u200A", value: "\u200A" })
-		.addFields(
-			{
-				inline: true,
-				name: ul("configuration.newMember.display"),
-				value: enabledOrDisabled(config.onNewMember, ul),
-			},
-			{
-				inline: true,
-				name: ul("configuration.thread.display"),
-				value: enabledOrDisabled(config.onThreadCreated, ul),
-			}
-		);
-}
-
-/**
- * Return the translation if value is true or false
- * @param {boolean} value The value to check
- * @param ul
- */
-function enabledOrDisabled(value: boolean, ul: Translation): string {
-	return value ? ul("common.enabled") : ul("common.disabled");
-}
-
-/**
- * Update the configuration and edit the interaction message with the new configuration
- */
-async function updateConfig(
-	command: ConfigurationKey,
-	interaction: Djs.ButtonInteraction | Djs.StringSelectMenuInteraction,
-	ul: Translation
-) {
-	if (!interaction.guild) return;
-	let newConfig: string | boolean;
-	const config =
-		db.settings.get(interaction.guild.id, "configuration") ??
-		db.defaultValues.configuration;
-	const commandType = {
-		Mode: ["followOnlyRole", "followOnlyChannel", "followOnlyRoleIn"],
-	};
-	const followOnlyRole = config.followOnlyRole;
-	const followOnlyChannel = config.followOnlyChannel;
-	const followOnlyRoleIn = config.followOnlyRoleIn;
-	if (
-		(command === "followOnlyRoleIn" && (followOnlyChannel || followOnlyRole)) ||
-		(followOnlyRoleIn &&
-			(command === "followOnlyChannel" || command === "followOnlyRole"))
-	) {
-		const embed = displayModeMenu(interaction.guild, ul);
-		const rows = reloadButtonMode(interaction.guild.id, ul);
-		await interaction.editReply({ components: rows, embeds: [embed] });
-	} else if (command === "manualMode") {
-		const names: ConfigurationKey[] = [
-			"onChannelUpdate",
-			"onMemberUpdate",
-			"onThreadCreated",
-			"onNewMember",
-		];
-
-		// Determine current manual mode flag
-		const currentManual = config.manualMode;
-
-		if (!currentManual) {
-			// Enabling manual mode: set manualMode = true and disable all auto-update flags
-			db.settings.set(interaction.guild.id, true, "configuration.manualMode");
-			for (const cmd of names)
-				db.settings.set(interaction.guild.id, false, `configuration.${cmd}`);
-		} else {
-			// Disabling manual mode: set manualMode = false and enable all auto-update flags
-			db.settings.set(interaction.guild.id, false, "configuration.manualMode");
-			for (const cmd of names)
-				db.settings.set(interaction.guild.id, true, `configuration.${cmd}`);
-		}
-		const embed = autoUpdateMenu(interaction.guild, ul);
-		//reload buttons
-		const rows = reloadButtonAuto(interaction.guild.id, ul);
-		await interaction.editReply({ components: rows, embeds: [embed] });
-	} else {
-		newConfig = !db.settings.get(interaction.guild.id, `configuration.${command}`);
-		if (command === "onMemberUpdate" && newConfig) {
-			//verify that the bot have the permission to view audit log
-			const botMember = interaction.guild.members.cache.get(interaction.client.user.id);
-			const havePermission = botMember?.permissions.has(
-				Djs.PermissionFlagsBits.ViewAuditLog,
-				true
-			);
-
-			if (!havePermission) {
-				await interaction.editReply({
-					components: [],
-					content: ul("logs.missingPermissions"),
-					embeds: [],
-				});
-				return;
-			}
-		}
-		await interaction.editReply({ content: "" });
-		db.settings.set(interaction.guild.id, newConfig, `configuration.${command}`);
-		let embed: Djs.EmbedBuilder;
-		//reload buttons
-		let rows: { type: number; components: Djs.ButtonBuilder[] }[];
-		if (commandType.Mode.includes(command as string)) {
-			rows = reloadButtonMode(interaction.guild.id, ul);
-			embed = displayModeMenu(interaction.guild, ul);
-		} else {
-			rows = reloadButtonAuto(interaction.guild.id, ul);
-			embed = autoUpdateMenu(interaction.guild, ul);
-		}
-		await interaction.editReply({ components: rows, embeds: [embed] });
-	}
-}
-
-/**
- * Create a button with the command name as custom id and the label as label
- */
-
-function createButton(
-	command: ConfigurationKey,
-	label: string,
-	guildID: string,
-	auto?: boolean
-) {
-	const config =
-		db.settings.get(guildID, "configuration") ?? db.defaultValues.configuration;
-	const manualModeEnabled = config.manualMode;
-
-	// If manual mode is enabled:
-	// - the manual button is green (Success)
-	// - all other buttons are grey (Secondary)
-	if (auto) {
-		if (manualModeEnabled) {
-			if (command === "manualMode") {
-				return new Djs.ButtonBuilder()
-					.setCustomId(command)
-					.setStyle(Djs.ButtonStyle.Success)
-					.setLabel(label);
-			}
-			return new Djs.ButtonBuilder()
-				.setCustomId(command as string)
-				.setStyle(Djs.ButtonStyle.Secondary)
-				.setLabel(label);
-		}
-
-		// If manual mode is disabled:
-		// - the manual button is grey (Secondary)
-		// - other buttons reflect their configuration state: green (Success) when enabled, red (Danger) when disabled
-		if (command === "manualMode") {
-			return new Djs.ButtonBuilder()
-				.setCustomId(command)
-				.setStyle(Djs.ButtonStyle.Secondary)
-				.setLabel(label);
-		}
-	}
-
-	const style = config[command] ? Djs.ButtonStyle.Success : Djs.ButtonStyle.Danger;
-	return new Djs.ButtonBuilder()
-		.setCustomId(command as string)
-		.setStyle(style)
-		.setLabel(label);
-}
-
-function reloadButtonMode(guildID: string, ul: Translation) {
-	const config =
-		db.settings.get(guildID, "configuration") ?? db.defaultValues.configuration;
-	const translation: Partial<Record<ConfigurationKey, string>> = {
-		followOnlyChannel: ul("configuration.follow.thread.name"),
-		followOnlyRole: ul("configuration.follow.role.name"),
-		followOnlyRoleIn: ul("configuration.roleIn.name"),
-	};
-
-	const names: ConfigurationKey[] = [
-		"followOnlyRoleIn",
-		"followOnlyChannel",
-		"followOnlyRole",
-	];
-
-	const buttons: Djs.ButtonBuilder[] = [];
-	for (const command of names) {
-		buttons.push(
-			createButton(command, labelButton(command, translation, guildID, ul), guildID)
-		);
-	}
-
-	if (config.followOnlyRoleIn) {
-		/**
-		 * Disable the button if followRoleIn is enable
-		 */
-		buttons[1] = buttons[1].setDisabled(true);
-		buttons[2] = buttons[2].setDisabled(true);
-	} else if (config.followOnlyChannel || config.followOnlyRole) {
-		/**
-		 * Disable the button if followRole or followChannel is enable
-		 */
-		buttons[0] = buttons[0].setDisabled(true);
-	} else {
-		/**
-		 * Enable all buttons */
-		buttons[0] = buttons[0].setDisabled(false);
-		buttons[1] = buttons[1].setDisabled(false);
-		buttons[2] = buttons[2].setDisabled(false);
-	}
-	return [
-		{
-			components: buttons,
-			type: 1,
-		},
-	];
-}
-
-function labelButton(
-	id: ConfigurationKey,
-	translation: Record<string, string>,
-	guildID: string,
-	ul: Translation
-) {
-	const translated = translation[id];
-	if (id === "manualMode") {
-		// Use the actual manualMode flag for the label instead of inferring from other flags
-		const manualFlag = db.settings.get(guildID, "configuration.manualMode");
-		return manualFlag
-			? `${ul("common.disable")} : ${translated}`
-			: `${ul("common.enable")} : ${translated}`;
-	}
-	return db.settings.get(guildID, `configuration.${id}`)
-		? `${ul("common.disable")} : ${translated}`
-		: `${ul("common.enable")} : ${translated}`;
-}
-
-function reloadButtonAuto(guildID: string, ul: Translation) {
-	const config =
-		db.settings.get(guildID, "configuration") ?? db.defaultValues.configuration;
-	const translation: Partial<Record<ConfigurationKey, string>> = {
-		manualMode: ul("configuration.disable.name"),
-		onChannelUpdate: ul("configuration.channel.name"),
-		onMemberUpdate: ul("configuration.member.name"),
-		onNewMember: ul("configuration.newMember.name"),
-		onThreadCreated: ul("configuration.thread.name"),
-	};
-	const names: ConfigurationKey[] = [
-		"manualMode",
-		"onChannelUpdate",
-		"onMemberUpdate",
-		"onNewMember",
-		"onThreadCreated",
-	];
-	const buttons: Djs.ButtonBuilder[] = [];
-	for (const command of names) {
-		buttons.push(
-			createButton(command, labelButton(command, translation, guildID, ul), guildID, true)
-		);
-	}
-
-	// If manual mode is enabled, force other buttons to Secondary and disabled
-	if (config.manualMode) {
-		buttons[0] = buttons[0].setStyle(Djs.ButtonStyle.Success);
-		for (let i = 1; i < buttons.length; i++) {
-			buttons[i] = buttons[i].setStyle(Djs.ButtonStyle.Secondary).setDisabled(true);
-		}
-	}
-
-	return [
-		{
-			components: [buttons[0]],
-			type: 1,
-		},
-		{
-			components: buttons.slice(1, buttons.length),
-			type: 1,
-		},
-	];
 }
 
 async function displayConfig(interaction: Djs.ChatInputCommandInteraction) {

@@ -136,19 +136,13 @@
 			}
 		},
 		"modeInfo": {
-			"channel": "**{{- name}}** : seuls les fils des salons suivis sont mis à jour. Choisissez-les avec {{- cmd}}.",
-			"combine": "*{{- role}}* et *{{- channel}}* peuvent être activés ensemble.",
 			"current": "Comportement actuel",
-			"default": "**Aucun mode activé** : toutes les personnes qui peuvent voir un fil y sont ajoutées. Utilisez {{- ignore}} pour exclure des rôles ou des salons.",
 			"events": {
 				"channel": "modification des permissions d'un salon",
 				"member": "modification des rôles d'un membre",
 				"newMember": "arrivée d'un membre",
 				"thread": "création d'un fil"
 			},
-			"intro": "Les modes décident **qui** est ajouté et **dans quels fils**.",
-			"role": "**{{- name}}** : seuls les membres ayant un rôle suivi sont ajoutés. Choisissez les rôles avec {{- cmd}}.",
-			"roleIn": "**{{- name}}** : chaque rôle n'est ajouté que dans les salons qui lui sont associés avec {{- cmd}}. Incompatible avec les autres modes.",
 			"warning": {
 				"noChannel": "⚠️ Aucun salon n'est suivi : aucun fil ne sera mis à jour. Utilisez {{- cmd}}.",
 				"noRole": "⚠️ Aucun rôle n'est suivi : personne ne sera ajouté. Utilisez {{- cmd}}.",
@@ -304,6 +298,33 @@
 		"updated": {
 			"channel": "Mise à jour de {{- number}} threads de {{- child}}"
 		}
+	},
+	"panel": {
+		"auto": {
+			"channel": "Met à jour les fils d'un salon, forum ou catégorie quand ses permissions changent.",
+			"intro": "Choisissez les évènements qui mettent à jour les fils automatiquement.",
+			"locked": "Désactivez le mode manuel pour choisir les évènements.",
+			"manual": "Rien n'est fait automatiquement : les fils ne sont mis à jour qu'avec {{- update}}.",
+			"member": "Ajoute un membre aux fils quand il reçoit un nouveau rôle. Nécessite **Voir les logs du serveur**.",
+			"newMember": "Ajoute les nouveaux membres aux fils qu'ils peuvent voir.",
+			"thread": "Ajoute les membres à la création d'un fil."
+		},
+		"expired": "Panneau fermé. Utilisez {{- cmd}} pour le rouvrir.",
+		"missingAuditLog": "⚠️ Knitting a besoin de la permission **Voir les logs du serveur** pour suivre les changements de rôles.",
+		"modes": {
+			"channel": "Seuls les fils des salons suivis sont mis à jour. Choisissez-les avec {{- cmd}}.",
+			"conflict": "Incompatible avec {{- other}}.",
+			"count": "{{- count}} suivi(s)",
+			"intro": "Les modes décident **qui** est ajouté et **dans quels fils**. Sans mode activé, toutes les personnes qui peuvent voir un fil y sont ajoutées (sauf ce qui est exclu avec {{- ignore}}).",
+			"role": "Seuls les membres ayant un rôle suivi sont ajoutés. Choisissez les rôles avec {{- cmd}}.",
+			"roleIn": "Chaque rôle n'est ajouté que dans les salons qui lui sont associés avec {{- cmd}}."
+		},
+		"page": {
+			"auto": "Mises à jour automatiques",
+			"modes": "Modes de suivi",
+			"placeholder": "Choisir une page"
+		},
+		"title": "Configuration de Knitting"
 	},
 	"roleIn": {
 		"button": "Ouvrir le menu",
