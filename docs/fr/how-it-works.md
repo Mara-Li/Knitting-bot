@@ -17,3 +17,8 @@ Après avoir envoyé/édité le message, le bot modifiera le message en utilisan
 > Avec cela, les anciens utilisateurs n'auront donc pas de notification du tout.
 
 [^1]:: `_ _` par défaut
+
+## Nettoyage de la configuration
+
+Quand un rôle, un salon, un forum, une catégorie ou un fil est supprimé, il est retiré des listes suivies et ignorées (et des associations `[@role] dans [#channel]`).
+Les suppressions faites pendant que le bot est hors ligne sont rattrapées au démarrage, puis une fois par jour. Un fil n'est retiré que si Discord confirme qu'il n'existe plus : les fils archivés sont conservés.
