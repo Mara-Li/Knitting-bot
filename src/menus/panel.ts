@@ -750,6 +750,23 @@ export async function openPanel(
 	});
 
 	collector.on("collect", async (i) => {
+		try {
+			await handlePanelInteraction(i);
+		} catch (error) {
+			console.error("[panel]", i.customId, error);
+			const content = ul("common.error", { error: String(error) });
+			if (i.replied || i.deferred)
+				await i
+					.followUp({ content, flags: Djs.MessageFlags.Ephemeral })
+					.catch(() => undefined);
+			else
+				await i
+					.reply({ content, flags: Djs.MessageFlags.Ephemeral })
+					.catch(() => undefined);
+		}
+	});
+
+	const handlePanelInteraction = async (i: Djs.MessageComponentInteraction) => {
 		let warning: string | undefined;
 		const [, action, arg, kind, listPage] = i.customId.split(":");
 		if (i.isButton() && action === "message") {
@@ -824,7 +841,7 @@ export async function openPanel(
 			allowedMentions: NO_MENTIONS,
 			components: renderPanel(guild, ul, state, { warning }),
 		});
-	});
+	};
 
 	collector.on("end", async () => {
 		await interaction
