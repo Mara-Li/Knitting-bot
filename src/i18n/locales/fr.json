@@ -27,113 +27,32 @@
 	},
 	"common": {
 		"archived": "archivé",
-		"cancel": "Annuler",
-		"cancelled": "Annulé",
-		"category": "Catégorie",
-		"channel": "Channel",
-		"delete": "Supprimer",
-		"disable": "Désactiver",
 		"disabled": "Désactivé",
-		"elements": "éléments",
-		"enable": "Activer",
 		"enabled": "Activé",
 		"error": "Une erreur est apparue :\n```\n{{- error}}\n```",
-		"forum": "Forum",
-		"list": "liste",
-		"modify": "Modifier",
-		"next": "Suivant",
-		"noChanges": "Aucune modification n'a été faite.",
-		"none": "/",
-		"previous": "Précédent",
-		"role": "role",
-		"roleIn": "spécifique",
-		"space": " ",
-		"summary": "✅ Modifications enregistrées :{{- changes}}",
-		"thread": "Thread",
-		"timeOut": "Temps écoulé",
-		"validate": "Valider"
+		"thread": "Thread"
 	},
 	"configuration": {
-		"autoInfo": {
-			"auditLog": "*{{- name}}* nécessite la permission **Voir les logs du serveur**.",
-			"desc": "Choisissez les évènements qui déclenchent une mise à jour automatique des fils.\nLe **mode manuel** les désactive tous : les fils ne sont alors mis à jour qu'avec {{- update}}."
-		},
 		"channel": {
-			"name": "Modification de salon",
-			"title": "Modification de salon, catégorie, forum"
+			"name": "Modification de salon"
 		},
 		"disable": {
 			"name": "Mode manuel"
 		},
-		"display": {
-			"description": "Affiche la configuration du serveur.",
-			"main": {
-				"title": "Configuration principale"
-			},
-			"summary": "Résumé",
-			"title": "afficher"
-		},
 		"follow": {
 			"role": {
-				"name": "Suivre certains rôles",
 				"title": "Seulement certains rôles"
 			},
-			"roleIn": "Rôles limités à certains salons",
 			"thread": {
-				"name": "Suivre certains channels",
 				"title": "Seulement certains salons"
 			}
 		},
-		"language": {
-			"desc": "Changer la langue du serveur (pour les logs)",
-			"name": "Langue",
-			"options": "langue à changer",
-			"validate": "Langue du serveur changée à `{{- lang}}`"
-		},
-		"log": {
-			"name": "Log du bot"
-		},
 		"main": {
-			"description": "Modifier la configuration du serveur, autorisant à modifier certains évènements.",
+			"description": "Ouvrir le panneau de configuration de Knitting",
 			"name": "config"
 		},
 		"member": {
-			"name": "Modification de membre",
-			"title": "Modification des membres"
-		},
-		"menu": {
-			"autoUpdate": {
-				"cmd": "auto",
-				"desc": "Configuration des mises à jour automatiques",
-				"title": "MISE À JOUR AUTOMATIQUE"
-			},
-			"log": {
-				"channel": {
-					"desc": "Channel où envoyer les logs",
-					"disable": "Les logs sont maintenant désactivés.",
-					"error": "Vous ne pouvez pas utiliser ce salon pour envoyer les journaux.",
-					"success": "Le channel des logs est maintenant {{- channel}}.",
-					"title": "log"
-				},
-				"desc": "Choisir le channel pour envoyer les logs"
-			},
-			"mode": {
-				"desc": "Configuration des modes de suivis",
-				"title": "MODE"
-			}
-		},
-		"message": {
-			"description": "Message envoyé par le bot en tant que placeholder pour éviter les pings fantômes.",
-			"name": "placeholder",
-			"option": {
-				"description": "Contenu du message envoyé. Ne supporte pas les émojis venant d'autres serveurs !",
-				"name": "message"
-			},
-			"response": {
-				"custom": "Le message `{{- message}}` sera envoyé en tant que placeholder.",
-				"default": "Le message `_ _` sera utilisé.",
-				"error": "Les messages vides ne sont pas supportés."
-			}
+			"name": "Modification de membre"
 		},
 		"modeInfo": {
 			"current": "Comportement actuel",
@@ -144,13 +63,13 @@
 				"thread": "création d'un fil"
 			},
 			"warning": {
-				"noChannel": "⚠️ Aucun salon n'est suivi : aucun fil ne sera mis à jour. Utilisez {{- cmd}}.",
-				"noRole": "⚠️ Aucun rôle n'est suivi : personne ne sera ajouté. Utilisez {{- cmd}}.",
-				"noRoleIn": "⚠️ Aucun rôle n'est associé à un salon : personne ne sera ajouté. Utilisez {{- cmd}}."
+				"noChannel": "⚠️ Aucun salon n'est suivi : aucun fil ne sera mis à jour. Ajoutez-en dans la page **{{- page}}**.",
+				"noRole": "⚠️ Aucun rôle n'est suivi : personne ne sera ajouté. Ajoutez-en dans la page **{{- page}}**.",
+				"noRoleIn": "⚠️ Aucun rôle n'est associé à un salon : personne ne sera ajouté. Ajoutez-en dans la page **{{- page}}**."
 			},
 			"when": {
 				"auto": "⚡ **Quand** : {{- events}} et avec {{- update}}",
-				"manual": "⚡ **Quand** : uniquement avec {{- update}} (mode manuel, voir {{- auto}})"
+				"manual": "⚡ **Quand** : uniquement avec {{- update}} (mode manuel, voir la page **{{- page}}**)"
 			},
 			"where": {
 				"all": "🧵 **Où** : tous les fils",
@@ -165,20 +84,7 @@
 			}
 		},
 		"newMember": {
-			"display": "Arrivée d'un nouveau membre",
 			"name": "Arrivée d'un membre"
-		},
-		"pin": {
-			"description": "Épingler le message envoyé par le bot dans le fil de discussion",
-			"name": "pin",
-			"option": {
-				"description": "Basculer l'option",
-				"name": "basculer"
-			},
-			"response": {
-				"disabled": "Les messages ne seront pas épinglés. Le bot essaiera de retrouver le message envoyé précédemment pour l'utiliser ou en enverra un nouveau dans le cas contraire.\n\n:warning: **Bien que le message peut sembler facile à retrouver, Discord met en cache les messages et ne permet de retrouver qu'un certain nombre de message. Il est donc difficile de le retrouver dans certains cas.**",
-				"enabled": "Le message envoyé par le bot dans les fils sera épinglé, ce qui évitera au bot de toujours le retrouver et éviter ainsi tout pings.\n\n:warning: **Bien qu'épingler le message facilite sa recherche cela ne la garantie pas. Il est donc toujours (malheureusement) possible que le bot envoie un message pour ajouter les membres.**"
-			}
 		},
 		"roleIn": {
 			"name": "Rôles limités à certains salons"
@@ -189,73 +95,20 @@
 			}
 		},
 		"thread": {
-			"display": "Création de thread",
 			"name": "À la création d'un thread"
 		}
 	},
 	"error": {
 		"deletedBotMessage": "Le *placeholder* de <@{{- bot}}> a été supprimé dans {{- thread}}.",
-		"failedReply": "Erreur: Impossible d'envoyer la réponse. Veuillez réessayer ou vérifier vos permissions.",
 		"missingPermission": "Knitting n'a pas les permissions pour écrire dans <#{{- thread}}>."
 	},
 	"follow": {
 		"description": "Mise à jour uniquement sur les rôles/canaux suivis",
-		"error": {
-			"conflictTracked": "{{- item}} est déjà ignoré. Retirez-le des ignorés avant de le suivre.",
-			"followChannel": "Cette commande ne fonctionne qu'avec le mode **Seulement certains salons**. Activez-le avec {{- mode}}, ou utilisez {{- cmd}} pour exclure des salons à la place.",
-			"role": "Cette commande ne fonctionne qu'avec le mode **Seulement certains rôles**. Activez-le avec {{- mode}}, ou utilisez {{- cmd}} pour exclure des rôles à la place."
-		},
-		"list": {
-			"description": "Affiche les rôles et les channels suivis",
-			"roleIn": "Role suivi dans des salons spécifiques",
-			"title": "Suivi"
-		},
-		"role": {
-			"added": "{{- role}} : suivi",
-			"description": "Role à suivre ou ne plus suivre",
-			"removed": "{{- role}} : Arrêt du suivi."
-		},
-		"roleIn": {
-			"description": "Suivre un role pour un salon spécifique"
-		},
-		"thread": {
-			"description": "Gérer le suivi des salons, fils, catégories, ou forum",
-			"descriptionWithRole": "Gérer le suivi des salons, fils, catégories, ou forum pour {{- role}}.",
-			"noSelection": "Aucune sélection n'a été faite.",
-			"remove": "{{- thread}} n'est plus suivi.",
-			"success": "{{- thread}} est maintenant suivi."
-		},
 		"title": "suivre"
 	},
 	"ignore": {
 		"description": "Exclure des channels ou rôle des mises-à-jours",
-		"error": {
-			"conflictTracked": "{{- item}} est déjà suivi. Retirez-le des suivis avant de l'ignorer.",
-			"followChannel": "Le mode **Seulement certains salons** est activé : seuls les salons suivis sont mis à jour, il n'y a donc rien à ignorer. Gérez les salons suivis avec {{- cmd}}, ou désactivez le mode avec {{- mode}}.",
-			"followRole": "Le mode **Seulement certains rôles** est activé : seuls les rôles suivis sont ajoutés, il n'y a donc rien à ignorer. Gérez les rôles suivis avec {{- cmd}}, ou désactivez le mode avec {{- mode}}.",
-			"followRoleIn": "Le mode **Rôles limités à certains salons** est activé : seuls les rôles associés avec {{- cmd}} sont ajoutés. Désactivez-le avec {{- mode}} pour utiliser cette commande."
-		},
-		"list": {
-			"description": "Liste de tous les canaux, fils de discussion, catégories et rôles ignorés",
-			"title": "Liste des channels, catégories, threads et rôles ignorés"
-		},
-		"message": "{{- thread}} est ignoré depuis les paramètres !",
-		"role": {
-			"added": "{{- role}}: ignoré.",
-			"description": "Exclure un rôle des mises-à-jours",
-			"error": "{{- role}} est introuvable",
-			"removed": "{{- role}} : Désignoré."
-		},
-		"roleIn": {
-			"description": "Ignore un rôle pour un channel spécifique",
-			"title": "Rôle ignorés dans des channels spécifiques"
-		},
-		"thread": {
-			"description": "Gérer les fils, salons, forum ou catégories ignorées",
-			"descriptionWithRole": "Gérer les fils, salons, forum ou catégories ignorées pour {{- role}}.",
-			"remove": "{{- thread}} n'est plus ignoré.",
-			"success": "{{- thread}} a été ignoré"
-		}
+		"message": "{{- thread}} est ignoré depuis les paramètres !"
 	},
 	"info": {
 		"changelog": "Changelog",
@@ -276,9 +129,6 @@
 		"channelUpdate": {
 			"category": "Mise-à-jour {{- nb}} fils à travers {{- nbChan}} channels :"
 		},
-		"errors": {
-			"modalInteractionFailed": "Erreur lors de la validation du modal :\n{{- error}}"
-		},
 		"joined": "{{- user}} a rejoint le serveur",
 		"member": {
 			"updated": {
@@ -295,9 +145,6 @@
 		"thread": {
 			"created": "Le thread {{- thread}} a été créé !",
 			"join_error": "Le bot ne peut pas rejoindre <#{{- id}}> : \n```\n{{- error}}\n```"
-		},
-		"updated": {
-			"channel": "Mise à jour de {{- number}} threads de {{- child}}"
 		}
 	},
 	"panel": {
@@ -311,6 +158,28 @@
 			"thread": "Ajoute les membres à la création d'un fil."
 		},
 		"expired": "Panneau fermé. Utilisez {{- cmd}} pour le rouvrir.",
+		"general": {
+			"intro": "Réglages généraux du bot.",
+			"language": {
+				"desc": "Langue des logs et de ce panneau.",
+				"title": "Langue"
+			},
+			"log": {
+				"desc": "Knitting y indique les membres qu'il ajoute.",
+				"placeholder": "Aucun salon : logs désactivés",
+				"title": "Salon de logs"
+			},
+			"message": {
+				"desc": "Message envoyé dans les fils pour ajouter les membres sans les mentionner.",
+				"edit": "Modifier",
+				"hint": "Vide pour revenir au message par défaut (_ _). Pas d'émojis d'autres serveurs.",
+				"title": "Message du bot"
+			},
+			"pin": {
+				"desc": "Épingle le message du bot dans chaque fil pour le retrouver plus facilement et éviter de renvoyer des mentions.",
+				"title": "Épingler le message"
+			}
+		},
 		"lists": {
 			"channelsPlaceholder": "Choisir des catégories, salons, forums ou fils",
 			"choose": "Choisir la liste à modifier",
@@ -354,7 +223,7 @@
 			"channel": "Seuls les fils des salons suivis sont mis à jour. Choisissez-les dans la page **{{- page}}**.",
 			"conflict": "Incompatible avec {{- other}}.",
 			"count": "{{- count}} suivi(s)",
-			"intro": "Les filtres décident **qui** est ajouté et **dans quels fils**. Sans filtre activé, toutes les personnes qui peuvent voir un fil y sont ajoutées (sauf ce qui est exclu avec {{- ignore}}).",
+			"intro": "Les filtres décident **qui** est ajouté et **dans quels fils**. Sans filtre activé, toutes les personnes qui peuvent voir un fil y sont ajoutées (sauf ce qui est ignoré dans la page **{{- page}}**).",
 			"role": "Seuls les membres ayant un rôle suivi sont ajoutés. Choisissez les rôles dans la page **{{- page}}**.",
 			"roleIn": "Chaque rôle n'est ajouté que dans les salons qui lui sont associés dans la page **{{- page}}**."
 		},
@@ -364,33 +233,17 @@
 		},
 		"page": {
 			"auto": "Déclenchement",
+			"general": "Général",
 			"lists": "Rôles et salons",
 			"modes": "Filtres",
 			"placeholder": "Choisir une page"
 		},
 		"pageDesc": {
 			"auto": "Choisir quand le bot ajoute les membres",
+			"general": "Logs, langue et message du bot",
 			"lists": "Choisir les rôles et salons suivis ou ignorés",
 			"modes": "Limiter l'ajout à certains rôles ou salons"
 		},
 		"title": "Configuration de Knitting"
-	},
-	"roleIn": {
-		"button": "Ouvrir le menu",
-		"error": {
-			"need": "Cette commande nécessite le mode **Rôles limités à certains salons**. Activez-le avec {{- mode}}.",
-			"otherMode": "Cette commande n'est pas utilisable lorsque **Seulement certains rôles** ou **Seulement certains salons** est activé. Désactivez-les avec {{- mode}}."
-		},
-		"noLonger": {
-			"any": "Le rôle {{- mention}} n'est plus {{- on}} dans aucun salon."
-		},
-		"on": {
-			"follow": "Suivi",
-			"ignore": "Ignoré"
-		},
-		"updated": "Le rôle {{- mention}} sera maintenant {{- on}} dans :{{- channels}}"
-	},
-	"select": {
-		"type": "Type de salons de discussions à gérer"
 	}
 }

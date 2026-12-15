@@ -27,113 +27,32 @@
 	},
 	"common": {
 		"archived": "archived",
-		"cancel": "Cancel",
-		"cancelled": "Cancelled",
-		"category": "Category",
-		"channel": "Channel",
-		"delete": "Delete",
-		"disable": "Disable",
 		"disabled": "Disabled",
-		"elements": "elements",
-		"enable": "Enable",
 		"enabled": "Enabled",
 		"error": "An error occurred:\n```\n{{- error}}\n```",
-		"forum": "Forum",
-		"list": "list",
-		"modify": "Modify",
-		"next": "Next",
-		"noChanges": "No changes were made.",
-		"none": "/",
-		"previous": "Previous",
-		"role": "role",
-		"roleIn": "specific",
-		"space": " ",
-		"summary": "✅ Saved changes :{{- changes}}",
-		"thread": "Thread",
-		"timeOut": "Timed out",
-		"validate": "Validate"
+		"thread": "Thread"
 	},
 	"configuration": {
-		"autoInfo": {
-			"auditLog": "*{{- name}}* requires the **View Audit Log** permission.",
-			"desc": "Choose which events trigger an automatic update of the threads.\n**Manual mode** disables them all: threads are then only updated with {{- update}}."
-		},
 		"channel": {
-			"name": "On channel, forum or category update",
-			"title": "Channel, category, forum"
+			"name": "On channel, forum or category update"
 		},
 		"disable": {
 			"name": "Manual mode"
 		},
-		"display": {
-			"description": "Display the server configuration",
-			"main": {
-				"title": "Main configuration"
-			},
-			"summary": "Summary",
-			"title": "display"
-		},
 		"follow": {
 			"role": {
-				"name": "Follow some roles",
 				"title": "Only some roles"
 			},
-			"roleIn": "Roles limited to some channels",
 			"thread": {
-				"name": "Follow some channels",
 				"title": "Only some channels"
 			}
 		},
-		"language": {
-			"desc": "Change the server language (for logs)",
-			"name": "Language",
-			"options": "language to change",
-			"validate": "Server language changed to `{{- lang}}`"
-		},
-		"log": {
-			"name": "Bot logs"
-		},
 		"main": {
-			"description": "Edit the server configuration. Allow to disable / enable some events",
+			"description": "Open the Knitting configuration panel",
 			"name": "config"
 		},
 		"member": {
-			"name": "On member update",
-			"title": "Member"
-		},
-		"menu": {
-			"autoUpdate": {
-				"cmd": "auto",
-				"desc": "Auto-update channel configuration",
-				"title": "AUTO-UPDATE"
-			},
-			"log": {
-				"channel": {
-					"desc": "Channel where to send the logs",
-					"disable": "Logs has been disabled.",
-					"error": "You can't use this channel to send the logs.",
-					"success": "The logs channel is now {{- channel}}.",
-					"title": "log"
-				},
-				"desc": "Choose the channel to send the logs"
-			},
-			"mode": {
-				"desc": "Configuration's follow's mode",
-				"title": "MODE"
-			}
-		},
-		"message": {
-			"description": "Message sent by the bot as a placeholder to avoid ghost pings.",
-			"name": "placeholder",
-			"option": {
-				"description": "Content of the message sent. Does not support emojis from other servers!",
-				"name": "message"
-			},
-			"response": {
-				"custom": "The message `{{- message}}` will be sent as a placeholder.",
-				"default": "The message `_ _` will be used.",
-				"error": "Empty strings are not supported."
-			}
+			"name": "On member update"
 		},
 		"modeInfo": {
 			"current": "Current behavior",
@@ -144,13 +63,13 @@
 				"thread": "thread creation"
 			},
 			"warning": {
-				"noChannel": "⚠️ No channel is followed: no thread will be updated. Use {{- cmd}}.",
-				"noRole": "⚠️ No role is followed: nobody will be added. Use {{- cmd}}.",
-				"noRoleIn": "⚠️ No role is linked to a channel: nobody will be added. Use {{- cmd}}."
+				"noChannel": "⚠️ No channel is followed: no thread will be updated. Add some in the **{{- page}}** page.",
+				"noRole": "⚠️ No role is followed: nobody will be added. Add some in the **{{- page}}** page.",
+				"noRoleIn": "⚠️ No role is linked to a channel: nobody will be added. Add some in the **{{- page}}** page."
 			},
 			"when": {
 				"auto": "⚡ **When**: {{- events}} and with {{- update}}",
-				"manual": "⚡ **When**: only with {{- update}} (manual mode, see {{- auto}})"
+				"manual": "⚡ **When**: only with {{- update}} (manual mode, see the **{{- page}}** page)"
 			},
 			"where": {
 				"all": "🧵 **Where**: every thread",
@@ -165,20 +84,7 @@
 			}
 		},
 		"newMember": {
-			"display": "New member",
 			"name": "On new member"
-		},
-		"pin": {
-			"description": "Pin the message send by the bot in the thread",
-			"name": "pin",
-			"option": {
-				"description": "Toggle the option",
-				"name": "toggle"
-			},
-			"response": {
-				"disabled": "Messages will not be pinned. The bot will try to find the previously sent message to use it, or will send a new one if it cannot find it.\n\n:warning: **Although the message may seem easy to find, Discord caches messages and only allows a certain number of messages to be retrieved. This makes it difficult to find in some cases.**",
-				"enabled": "The message sent by the bot in the threads will be pinned, which will prevent the bot from always finding it and thus avoid any pings.\n\n:warning: **Although pinning the message makes it easier to find, it does not guarantee that it will be found. It is therefore still (unfortunately) possible that the bot will send a message to add members.**"
-			}
 		},
 		"roleIn": {
 			"name": "Roles limited to some channels"
@@ -189,73 +95,20 @@
 			}
 		},
 		"thread": {
-			"display": "Thread creation",
 			"name": "On thread created"
 		}
 	},
 	"error": {
 		"deletedBotMessage": "The message *placeholder* from <@{{- bot}}> was deleted in {{- thread}}.",
-		"failedReply": "Error: Unable to send the reply. Please try again or check your permissions.",
 		"missingPermission": "Knitting doesn't have the permissions to write in <#{{- thread}}>."
 	},
 	"follow": {
 		"description": "Update only on the followed role/channels",
-		"error": {
-			"conflictTracked": "{{- item}} is already ignored. Remove it from ignored before following it.",
-			"followChannel": "This command only works with the **Only some channels** mode. Enable it with {{- mode}}, or use {{- cmd}} to exclude channels instead.",
-			"role": "This command only works with the **Only some roles** mode. Enable it with {{- mode}}, or use {{- cmd}} to exclude roles instead."
-		},
-		"list": {
-			"description": "Display the followed channels or roles",
-			"roleIn": "Roles followed in specifics channels",
-			"title": "Follow"
-		},
-		"role": {
-			"added": "{{- role}}: followed",
-			"description": "Role to follow/unfollow",
-			"removed": "{{- role}}: unfollowed."
-		},
-		"roleIn": {
-			"description": "Follow a role for a channel"
-		},
-		"thread": {
-			"description": "Manage the following of channel, threads, categories, or forums",
-			"descriptionWithRole": "Manage the followed channel, threads, categories, or forums for {{- role}}.",
-			"noSelection": "No selection was made.",
-			"remove": "{{- thread}} is unfollowed.",
-			"success": "{{- thread}} is now followed."
-		},
 		"title": "follow"
 	},
 	"ignore": {
 		"description": "Exclude channel/roles from update.",
-		"error": {
-			"conflictTracked": "{{- item}} is already followed. Remove it from followed before ignoring it.",
-			"followChannel": "The **Only some channels** mode is enabled: only followed channels are updated, so there is nothing to ignore. Manage followed channels with {{- cmd}}, or disable the mode with {{- mode}}.",
-			"followRole": "The **Only some roles** mode is enabled: only followed roles are added, so there is nothing to ignore. Manage followed roles with {{- cmd}}, or disable the mode with {{- mode}}.",
-			"followRoleIn": "The **Roles limited to some channels** mode is enabled: only roles linked with {{- cmd}} are added. Disable it with {{- mode}} to use this command."
-		},
-		"list": {
-			"description": "List all ignored channels, threads, categories and role",
-			"title": "List of ignored channels, categories, threads and roles"
-		},
-		"message": "{{- thread}} is ignored in parameters!",
-		"role": {
-			"added": "{{- role}}: ignored.",
-			"description": "Exclude role from update",
-			"error": "{{- role}} is not found",
-			"removed": "{{- role}}: un-ignored."
-		},
-		"roleIn": {
-			"description": "Ignore a channel for a specific role",
-			"title": "Roles ignored in specifics channels"
-		},
-		"thread": {
-			"description": "Manage ignored threads, channel, forums or categories",
-			"descriptionWithRole": "Manage ignored threads, channels, forums or categories for {{- role}}.",
-			"remove": "{{- thread}} is no longer ignored.",
-			"success": "{{- thread}} is now ignored"
-		}
+		"message": "{{- thread}} is ignored in parameters!"
 	},
 	"info": {
 		"changelog": "Changelog",
@@ -276,9 +129,6 @@
 		"channelUpdate": {
 			"category": "Updated {{- nb}} threads accross {{- nbChan}} channels:"
 		},
-		"errors": {
-			"modalInteractionFailed": "Error during modal submission:\n{{- error}}"
-		},
 		"joined": "{{- user}} joined the server",
 		"member": {
 			"updated": {
@@ -295,9 +145,6 @@
 		"thread": {
 			"created": "Thread {{- thread}} created!",
 			"join_error": "The bot can't join <#{{- id}}>:\n```\n{{- error}}\n```"
-		},
-		"updated": {
-			"channel": "Updating {{- number}} threads of {{- child}}"
 		}
 	},
 	"panel": {
@@ -311,6 +158,28 @@
 			"thread": "Adds members when a thread is created."
 		},
 		"expired": "Panel closed. Run {{- cmd}} to open it again.",
+		"general": {
+			"intro": "General bot settings.",
+			"language": {
+				"desc": "Language of the logs and of this panel.",
+				"title": "Language"
+			},
+			"log": {
+				"desc": "Knitting reports there the members it adds.",
+				"placeholder": "No channel: logs disabled",
+				"title": "Log channel"
+			},
+			"message": {
+				"desc": "Message sent in threads to add members without mentioning them.",
+				"edit": "Edit",
+				"hint": "Empty to use the default message (_ _). No emojis from other servers.",
+				"title": "Bot message"
+			},
+			"pin": {
+				"desc": "Pin the bot message in each thread so it's easier to find again and avoids sending mentions again.",
+				"title": "Pin the message"
+			}
+		},
 		"lists": {
 			"channelsPlaceholder": "Select categories, channels, forums or threads",
 			"choose": "Choose the list to edit",
@@ -354,7 +223,7 @@
 			"channel": "Only threads in followed channels are updated. Pick them in the **{{- page}}** page.",
 			"conflict": "Can't be combined with {{- other}}.",
 			"count": "{{- count}} followed",
-			"intro": "Filters decide **who** is added and **in which threads**. With no filter enabled, everyone who can see a thread is added (except what is excluded with {{- ignore}}).",
+			"intro": "Filters decide **who** is added and **in which threads**. With no filter enabled, everyone who can see a thread is added (except what is ignored in the **{{- page}}** page).",
 			"role": "Only members with a followed role are added. Pick the roles in the **{{- page}}** page.",
 			"roleIn": "Each role is only added in the channels linked to it in the **{{- page}}** page."
 		},
@@ -364,33 +233,17 @@
 		},
 		"page": {
 			"auto": "Triggers",
+			"general": "General",
 			"lists": "Roles & channels",
 			"modes": "Filters",
 			"placeholder": "Choose a page"
 		},
 		"pageDesc": {
 			"auto": "Choose when the bot adds members",
+			"general": "Logs, language and bot message",
 			"lists": "Choose the followed or ignored roles and channels",
 			"modes": "Limit adding to some roles or channels"
 		},
 		"title": "Knitting configuration"
-	},
-	"roleIn": {
-		"button": "Open the menu",
-		"error": {
-			"need": "This command requires the **Roles limited to some channels** mode. Enable it with {{- mode}}.",
-			"otherMode": "This command can't be used while **Only some roles** or **Only some channels** is enabled. Disable them with {{- mode}}."
-		},
-		"noLonger": {
-			"any": "The role {{- mention}} is no longer {{- on}} in any channel."
-		},
-		"on": {
-			"follow": "followed",
-			"ignore": "ignored"
-		},
-		"updated": "The role {{- mention}} will be {{- on}} in:{{- channels}}"
-	},
-	"select": {
-		"type": "Type of channel to manage"
 	}
 }

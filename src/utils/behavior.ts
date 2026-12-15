@@ -25,7 +25,7 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 		if (count === 0)
 			lines.push(
 				ul("configuration.modeInfo.warning.noRoleIn", {
-					cmd: commandMention(guild, "follow", "specific"),
+					page: ul("panel.page.lists"),
 				})
 			);
 	} else if (config.followOnlyRole) {
@@ -34,7 +34,7 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 		if (count === 0)
 			lines.push(
 				ul("configuration.modeInfo.warning.noRole", {
-					cmd: commandMention(guild, "follow", "role"),
+					page: ul("panel.page.lists"),
 				})
 			);
 	} else {
@@ -52,7 +52,7 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 		if (count === 0)
 			lines.push(
 				ul("configuration.modeInfo.warning.noChannel", {
-					cmd: commandMention(guild, "follow", "channel"),
+					page: ul("panel.page.lists"),
 				})
 			);
 	} else {
@@ -74,7 +74,7 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 	lines.push(
 		config.manualMode || events.length === 0
 			? ul("configuration.modeInfo.when.manual", {
-					auto: commandMention(guild, "config", "auto"),
+					page: ul("panel.page.auto"),
 					update,
 				})
 			: ul("configuration.modeInfo.when.auto", { events: events.join(", "), update })

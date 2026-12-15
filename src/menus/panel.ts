@@ -11,11 +11,12 @@ import {
 import { commandMention } from "../utils";
 import { describeBehavior } from "../utils/behavior";
 
-export type PanelPage = "modes" | "auto" | "lists";
+export type PanelPage = "modes" | "auto" | "lists" | "general";
 
-const PAGES: PanelPage[] = ["modes", "lists", "auto"];
+const PAGES: PanelPage[] = ["modes", "lists", "auto", "general"];
 const PAGE_EMOJI: Record<PanelPage, string> = {
 	auto: "⚡",
+	general: "⚙️",
 	lists: "📋",
 	modes: "🎯",
 };
@@ -540,6 +541,103 @@ function autoSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 	];
 }
 
+const LOG_CHANNEL_TYPES = [
+	Djs.ChannelType.GuildText,
+	Djs.ChannelType.GuildAnnouncement,
+	Djs.ChannelType.AnnouncementThread,
+	Djs.ChannelType.PublicThread,
+	Djs.ChannelType.PrivateThread,
+];
+const LANGUAGES = [
+	{ label: "Français", value: Djs.Locale.French },
+	{ label: "English", value: Djs.Locale.EnglishUS },
+];
+const DEFAULT_MESSAGE = "_ _";
+
+function addGeneralPage(
+	container: Djs.ContainerBuilder,
+	guild: Djs.Guild,
+	ul: Translation,
+	closed: boolean
+) {
+	const config = getConfig(guild.id);
+	const text = (content: string) =>
+		container.addTextDisplayComponents(new Djs.TextDisplayBuilder().setContent(content));
+
+	text(`**${ul("panel.general.log.title")}**\n${ul("panel.general.log.desc")}`);
+	container.addActionRowComponents(
+		new Djs.ActionRowBuilder<Djs.ChannelSelectMenuBuilder>().addComponents(
+			new Djs.ChannelSelectMenuBuilder()
+				.setCustomId(`${PREFIX}:log`)
+				.setPlaceholder(ul("panel.general.log.placeholder"))
+				.setChannelTypes(...LOG_CHANNEL_TYPES)
+				.setMinValues(0)
+				.setMaxValues(1)
+				.setDefaultChannels(typeof config.log === "string" ? [config.log] : [])
+				.setDisabled(closed)
+		)
+	);
+
+	text(`**${ul("panel.general.language.title")}**\n${ul("panel.general.language.desc")}`);
+	const language = db.getLanguage(guild.id);
+	container.addActionRowComponents(
+		new Djs.ActionRowBuilder<Djs.StringSelectMenuBuilder>().addComponents(
+			new Djs.StringSelectMenuBuilder()
+				.setCustomId(`${PREFIX}:language`)
+				.setDisabled(closed)
+				.addOptions(
+					LANGUAGES.map((l) => ({
+						default: language.startsWith(l.value.split("-")[0]),
+						label: l.label,
+						value: l.value,
+					}))
+				)
+		)
+	);
+
+	const message = config.messageToSend || DEFAULT_MESSAGE;
+	container.addSectionComponents(
+		section(
+			ul("panel.general.pin.title"),
+			ul("panel.general.pin.desc"),
+			new Djs.ButtonBuilder()
+				.setCustomId(`${PREFIX}:pin`)
+				.setStyle(config.pin ? Djs.ButtonStyle.Success : Djs.ButtonStyle.Secondary)
+				.setLabel(config.pin ? ul("common.enabled") : ul("common.disabled"))
+				.setDisabled(closed)
+		),
+		section(
+			ul("panel.general.message.title"),
+			`${ul("panel.general.message.desc")}\n>>> ${Djs.escapeMarkdown(message)}`,
+			new Djs.ButtonBuilder()
+				.setCustomId(`${PREFIX}:message`)
+				.setStyle(Djs.ButtonStyle.Primary)
+				.setLabel(ul("panel.general.message.edit"))
+				.setDisabled(closed)
+		)
+	);
+}
+
+function messageModal(guild: Djs.Guild, ul: Translation) {
+	const current = getConfig(guild.id).messageToSend;
+	const input = new Djs.TextInputBuilder()
+		.setCustomId("message")
+		.setStyle(Djs.TextInputStyle.Paragraph)
+		.setRequired(false)
+		.setMaxLength(2000)
+		.setPlaceholder(DEFAULT_MESSAGE);
+	if (current && current !== DEFAULT_MESSAGE) input.setValue(current);
+	return new Djs.ModalBuilder()
+		.setCustomId(`${PREFIX}:messageModal`)
+		.setTitle(ul("panel.general.message.title"))
+		.addLabelComponents(
+			new Djs.LabelBuilder()
+				.setLabel(ul("panel.general.message.title"))
+				.setDescription(ul("panel.general.message.hint"))
+				.setTextInputComponent(input)
+		);
+}
+
 function filterName(ul: Translation, key: ToggleKey) {
 	if (key === "followOnlyRole") return ul("configuration.follow.role.title");
 	if (key === "followOnlyChannel") return ul("configuration.follow.thread.title");
@@ -558,9 +656,7 @@ export function renderPanel(
 		new Djs.SeparatorBuilder()
 			.setSpacing(Djs.SeparatorSpacingSize.Small)
 			.setDivider(true);
-	const intro = ul(`panel.${page}.intro`, {
-		ignore: commandMention(guild, "ignore"),
-	});
+	const intro = ul(`panel.${page}.intro`, { page: ul("panel.page.lists") });
 
 	const container = new Djs.ContainerBuilder()
 		.setAccentColor(0x53dcaa)
@@ -574,6 +670,7 @@ export function renderPanel(
 		container.addSectionComponents(...modesSections(guild, ul, closed));
 	else if (page === "auto")
 		container.addSectionComponents(...autoSections(guild, ul, closed));
+	else if (page === "general") addGeneralPage(container, guild, ul, closed);
 	else addListsPage(container, guild, ul, state, closed);
 
 	if (opts.warning)
@@ -592,7 +689,7 @@ export function renderPanel(
 	if (closed) {
 		container.addTextDisplayComponents(
 			new Djs.TextDisplayBuilder().setContent(
-				`-# ${ul("panel.expired", { cmd: commandMention(guild, "config", "mode") })}`
+				`-# ${ul("panel.expired", { cmd: commandMention(guild, "config") })}`
 			)
 		);
 		return [container];
@@ -629,11 +726,11 @@ export function renderPanel(
  */
 export async function openPanel(
 	interaction: Djs.ChatInputCommandInteraction,
-	startPage: PanelPage
+	startPage: PanelPage = "modes"
 ) {
 	const guild = interaction.guild;
 	if (!guild) return;
-	const ul = getUl(interaction);
+	let ul = getUl(interaction);
 	const state: PanelState = {
 		list: defaultList(guild.id),
 		listPage: 0,
@@ -655,6 +752,28 @@ export async function openPanel(
 	collector.on("collect", async (i) => {
 		let warning: string | undefined;
 		const [, action, arg, kind, listPage] = i.customId.split(":");
+		if (i.isButton() && action === "message") {
+			await i.showModal(messageModal(guild, ul));
+			const submit = await i
+				.awaitModalSubmit({
+					filter: (m) =>
+						m.customId === `${PREFIX}:messageModal` && m.user.id === interaction.user.id,
+					time: TIMEOUT,
+				})
+				.catch(() => undefined);
+			if (!submit?.isFromMessage()) return;
+			const message = submit.fields.getTextInputValue("message").trim();
+			db.settings.set(
+				guild.id,
+				message || DEFAULT_MESSAGE,
+				"configuration.messageToSend"
+			);
+			await submit.update({
+				allowedMentions: NO_MENTIONS,
+				components: renderPanel(guild, ul, state),
+			});
+			return;
+		}
 		if (i.isStringSelectMenu() && action === "page") {
 			state.page = i.values[0] as PanelPage;
 		} else if (i.isStringSelectMenu() && action === "list") {
@@ -678,6 +797,14 @@ export async function openPanel(
 			if (i.isChannelSelectMenu())
 				for (const channel of i.channels.values()) types.set(channel.id, channel.type);
 			warning = saveSelection(guild, state, i.values, types, ul);
+		} else if (i.isChannelSelectMenu() && action === "log") {
+			db.settings.set(guild.id, i.values[0] ?? false, "configuration.log");
+		} else if (i.isStringSelectMenu() && action === "language") {
+			const language = LANGUAGES.find((l) => l.value === i.values[0]);
+			if (language) db.settings.set(guild.id, language.value, "configuration.language");
+			ul = getUl(interaction);
+		} else if (i.isButton() && action === "pin") {
+			db.settings.set(guild.id, !getConfig(guild.id).pin, "configuration.pin");
 		} else if (i.isButton() && action === "listPage") {
 			state.listPage += arg === "next" ? 1 : -1;
 		} else if (i.isButton() && action === "toggle") {

@@ -2,7 +2,7 @@
 
 > [!WARNING]
 > When invited the bot is in `manual mode`, to prevents errors when the bot is added to a server. 
-> You need to activate the automatic events with the `/config auto` command.
+> You need to activate the automatic events with `/config` (**⚡ Triggers** page).
 
 The bot will automatically add a user to a thread when:
 - A user joins the server and has the permission to see the thread

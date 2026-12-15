@@ -1,4 +1,3 @@
-import type * as Djs from "discord.js";
 import { Locale } from "discord.js";
 import type { ParseKeys, TFunction } from "i18next";
 
@@ -75,6 +74,3 @@ export type Configuration = {
 export type Translation = TFunction<"translation", undefined>;
 export type TranslationKey = ParseKeys<"translation">;
 export type TChannel = "channel" | "thread" | "category" | "forum";
-export type ArrayChannel = Array<
-	Djs.CategoryChannel | Djs.TextChannel | Djs.AnyThreadChannel | Djs.ForumChannel
->;

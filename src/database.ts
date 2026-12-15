@@ -6,8 +6,6 @@ import {
 	DEFAULT_IGNORE_FOLLOW,
 	type IgnoreFollow,
 	type IgnoreFollowKey,
-	type PaginatedIdsState,
-	type RoleInPaginationState,
 	type ServerData,
 } from "./interfaces";
 import { EMOJI, MESSAGE_CACHE_LIMIT } from "./interfaces/constant";
@@ -28,15 +26,6 @@ export default {
 	 * In-memory Enmap to track last update timestamps for caches
 	 */
 	cacheUpdateTimestamps: new Enmap<{ lastUpdate: number }>({
-		inMemory: true,
-	}),
-	messageToStateKey: new Enmap<string>({
-		inMemory: true,
-	}),
-	globalPaginationStates: new Enmap<PaginatedIdsState>({
-		inMemory: true,
-	}),
-	roleInStates: new Enmap<RoleInPaginationState>({
 		inMemory: true,
 	}),
 	/**

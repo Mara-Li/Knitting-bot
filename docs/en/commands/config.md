@@ -1,58 +1,65 @@
 # Configuration
 
-The slash command `/config` allows you to configure the bot. It will open a window with buttons to change the configuration.
+The `/config` command opens the Knitting configuration panel. It has no option: everything is set in the panel, and every change is saved right away.
 
-## `/config language`
-Displays the current language and allows you to change it.
+The **Pages** selector, at the bottom of the panel, switches between pages. Each page ends with the bot's **current behavior**: **who** is added, **where** and **when**. The panel closes after 10 minutes without activity; run `/config` again to reopen it.
 
-## `/config mode`
+## 🎯 Filters
 
-Displays the current modes and allows you to change them. You can:
+Limit adding to some roles or channels:
 - **Only some roles**: only members with a followed role are added.
 - **Only some channels**: only threads in followed channels[^1] are updated.
-- **Roles limited to some channels**: each role is only added in the channels linked to it. This mode cannot be used with the others.
+- **Roles limited to some channels**: each role is only added in the channels linked to it. This filter can't be used with the two others.
 
-`/config mode` and `/config auto` open the same panel, with three pages, reachable from the selector at the bottom of the panel:
-- 🎯 **Filters**: limit adding to some roles or channels (the modes above);
-- 📋 **Roles & channels**: edit the lists used by the active filters (followed or ignored roles and channels, roles limited to some channels), with automatic pagination by 25. The other lists stay reachable with “Show inactive lists”. Enabling a filter whose list is empty opens that list directly;
-- ⚡ **Triggers**: choose when the bot adds members (see `/config auto`).
+With no filter, everyone who can see a thread is added, except ignored roles and channels.
 
-The panel explains each mode and shows the current behavior. A warning is displayed when a mode is enabled but nothing is followed yet (in that case, nobody is added).
+Enabling a filter whose list is empty opens that list in the **Roles & channels** page: while it's empty, nobody is added.
 
-## `/config auto`
+## 📋 Roles & channels
 
-Displays the current automatic events and allows you to change them. You can enable or disable the following automatic events:
-- Thread creation.
-- Channel, category, forum, or thread permission updates.
-- User role updates.
-- User joining the server.
+Choose the followed or ignored roles and channels. Only the lists used by the active filters are shown:
 
-You can also enable the "manual" mode, which disables all automatic events.
+| List | Used when |
+|---|---|
+| Followed roles | **Only some roles** is enabled |
+| Ignored roles | **Only some roles** and **Roles limited to some channels** are disabled |
+| Followed channels | **Only some channels** is enabled |
+| Ignored channels | **Only some channels** is disabled |
+| Roles linked to channels | **Roles limited to some channels** is enabled |
+| Roles ignored in some channels | **Roles limited to some channels** is disabled |
 
-## `/config help`
+The other lists stay reachable with the **Show inactive lists** option of the selector: they will apply if you change the filters.
 
-Displays general information about bot configuration, as well as a link to the README.
+Channels include categories, text channels, forums and threads. Following or ignoring a category or a forum applies to all their threads.
 
-## `/config pin`
+An item can't be both followed and ignored: adding it to a list removes it from the other.
 
-Normally, the bot sends a message (`_ _` by default) to the thread and modifies it to add users/roles. Then, when the bot updates the thread to add users, it modifies this message.
+Discord selectors are limited to 25 items: beyond that, the list is split into pages (◀ ▶). For many channels, prefer categories.
 
-This message is automatically saved in the database via its identifiers (`thread.id` then `message.id`).
+## ⚡ Triggers
 
-However, in rare cases, the message may not be found even though it exists.
+Choose when the bot adds members:
+- A thread is created.
+- The permissions of a channel, category or forum change.
+- The roles of a member change (requires the **View Audit Log** permission).
+- A member joins the server.
 
-This setting allows you to automatically pin the *placeholder* in order to find the message more easily in case it is not in the database.
+**Manual mode** disables all these events: threads are then only updated with [`/update`](update.md).
 
-> [!warning] 
-> If the message is not found in the database or in pinned messages, the bot will attempt to find it in thread messages with certain limits on the number of messages. If the message is not found, it will be reconstructed.
+## ⚙️ General
 
-## `/config placeholder`
+- **Log channel**: channel where Knitting reports the members it adds. Clear the selector to disable logs.
+- **Language**: language of the logs and of the panel.
+- **Pin the message**: pin the bot message in each thread (see below).
+- **Bot message**: the **Edit** button opens a window to change the message (*placeholder*) sent in threads. Leave it empty to use the default `_ _`. Emojis from other servers are not supported.
 
-By default, the bot send a message with `_ _` content in the thread to edit it later.
-With this command, you can change this placeholder message to a custom one.
+### Pin the message
 
-## `/config display`
+The bot sends a message (`_ _` by default) in the thread, then edits it to add members without mentioning them. On later updates, it reuses this message, whose id is saved.
 
-Display the actual server configuration, with a summary of what the bot currently does: **who** is added, **where** and **when**.
+In rare cases, the message can't be found even though it exists. Pinning the message makes it easier to find.
 
-[^1]: Channel includes here thread, channel, forum and category.
+> [!warning]
+> If the message is found neither in the database nor in the pinned messages, the bot looks for it in the last messages of the thread. If it still isn't found, a new message is sent.
+
+[^1]: Channels include here threads, text channels, forums and categories.

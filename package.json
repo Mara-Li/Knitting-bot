@@ -46,7 +46,6 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
-		"dedent": "^1.7.2",
 		"nodemon": "^3.1.14",
 		"ts-node": "^10.9.2",
 		"ts-node-dev": "^2.0.0",

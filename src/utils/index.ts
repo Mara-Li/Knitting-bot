@@ -152,66 +152,6 @@ export function commandMention(guild: Guild | null, name: string, sub?: string) 
 	return cmd ? `</${full}:${cmd.id}>` : `\`/${full}\``;
 }
 
-/**
- * Resolve channel IDs to channel objects, fetching from API when not in cache.
- * Filters by allowed channel types.
- */
-export async function resolveChannelsByIds<T extends { type: number }>(
-	guild: Guild,
-	ids: string[],
-	allowedTypes: number[]
-): Promise<T[]> {
-	const resolved: T[] = [];
-	const idSet = new Set(ids);
-
-	// First, try to get from cache and direct fetch
-	for (const id of ids) {
-		const ch = guild.channels.cache.get(id) as unknown as T | undefined;
-		if (ch && allowedTypes.includes((ch as unknown as { type: number }).type)) {
-			resolved.push(ch);
-			idSet.delete(id);
-		}
-	}
-
-	if (idSet.size > 0) {
-		const tasks: Array<() => Promise<unknown>> = Array.from(idSet).map((id) => {
-			return async () => guild.channels.fetch(id).catch(() => null);
-		});
-		const results = await runWithConcurrency(tasks, 5);
-		for (let i = 0; i < results.length; i++) {
-			const r = results[i];
-			if (r.status === "fulfilled" && r.value) {
-				const ch = r.value as unknown as T;
-				if (allowedTypes.includes((ch as unknown as { type: number }).type)) {
-					resolved.push(ch);
-					idSet.delete((ch as unknown as { id: string }).id);
-				}
-			}
-		}
-
-		// If still missing and we need threads, fetch from archived
-		if (
-			idSet.size > 0 &&
-			(allowedTypes.includes(ChannelType.PublicThread) ||
-				allowedTypes.includes(ChannelType.PrivateThread))
-		) {
-			try {
-				const archivedThreads = await fetchArchived(guild);
-				for (const thread of archivedThreads) {
-					if (idSet.has(thread.id)) {
-						resolved.push(thread as unknown as T);
-						idSet.delete(thread.id);
-					}
-				}
-			} catch (e) {
-				// Skip & continue
-			}
-		}
-	}
-
-	return resolved;
-}
-
 export async function updateThread(thread: TextThreadChannel) {
 	if (isThreadTracked(thread)) {
 		try {
