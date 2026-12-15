@@ -12,6 +12,8 @@ Affiche les modes actuels et permet de les changer. Vous pouvez :
 - Suivre uniquement un rôle spécifique.
 - `Suivre [@role] pour [@channel]`, mode qui ne peut pas être utilisé avec les autres modes.
 
+Le menu explique chaque mode et affiche le comportement actuel. Un avertissement apparaît si un mode est activé sans aucun élément suivi (dans ce cas, personne n'est ajouté).
+
 ## `/config auto`
 
 Permet d'afficher les événements automatiques actuels et de les changer. Vous pouvez activer ou désactiver les évènements automatiques suivants :
@@ -45,6 +47,6 @@ Avec cette commande, vous pouvez changer ce message de *placeholder* pour un mes
 
 ## `/config afficher`
 
-Permet d'afficher la configuration actuelle du serveur.
+Permet d'afficher la configuration actuelle du serveur, avec un résumé de ce que fait le bot : **qui** est ajouté, **où** et **quand**.
 
 [^1]: Le channel inclut ici les threads, channels, forums et catégories.

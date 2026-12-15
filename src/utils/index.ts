@@ -143,10 +143,13 @@ export async function fetchArchived(guild: Guild): Promise<AnyThreadChannel[]> {
 	return Array.from(threads.values());
 }
 
-export async function getCommandId(commandName: string, guild: Guild) {
-	const cmdsId = await guild.commands.fetch();
-	const command = cmdsId.find((cmd) => cmd.name === commandName);
-	return command?.id;
+/**
+ * Clickable mention of a global command, or plain text if it isn't registered yet.
+ */
+export function commandMention(client: Client, name: string, sub?: string) {
+	const full = sub ? `${name} ${sub}` : name;
+	const cmd = client.application?.commands.cache.find((c) => c.name === name);
+	return cmd ? `</${full}:${cmd.id}>` : `\`/${full}\``;
 }
 
 /**

@@ -54,6 +54,10 @@
 		"validate": "Valider"
 	},
 	"configuration": {
+		"autoInfo": {
+			"auditLog": "*{{- name}}* nécessite la permission **Voir les logs du serveur**.",
+			"desc": "Choisissez les évènements qui déclenchent une mise à jour automatique des fils.\nLe **mode manuel** les désactive tous : les fils ne sont alors mis à jour qu'avec {{- update}}."
+		},
 		"channel": {
 			"name": "Modification de salon",
 			"title": "Modification de salon, catégorie, forum"
@@ -66,6 +70,7 @@
 			"main": {
 				"title": "Configuration principale"
 			},
+			"summary": "Résumé",
 			"title": "afficher"
 		},
 		"follow": {
@@ -130,6 +135,41 @@
 				"error": "Les messages vides ne sont pas supportés."
 			}
 		},
+		"modeInfo": {
+			"channel": "**{{- name}}** : seuls les fils des salons suivis sont mis à jour. Choisissez-les avec {{- cmd}}.",
+			"combine": "*{{- role}}* et *{{- channel}}* peuvent être activés ensemble.",
+			"current": "Comportement actuel",
+			"default": "**Aucun mode activé** : toutes les personnes qui peuvent voir un fil y sont ajoutées. Utilisez {{- ignore}} pour exclure des rôles ou des salons.",
+			"events": {
+				"channel": "modification des permissions d'un salon",
+				"member": "modification des rôles d'un membre",
+				"newMember": "arrivée d'un membre",
+				"thread": "création d'un fil"
+			},
+			"intro": "Les modes décident **qui** est ajouté et **dans quels fils**.",
+			"role": "**{{- name}}** : seuls les membres ayant un rôle suivi sont ajoutés. Choisissez les rôles avec {{- cmd}}.",
+			"roleIn": "**{{- name}}** : chaque rôle n'est ajouté que dans les salons qui lui sont associés avec {{- cmd}}. Incompatible avec les autres modes.",
+			"warning": {
+				"noChannel": "⚠️ Aucun salon n'est suivi : aucun fil ne sera mis à jour. Utilisez {{- cmd}}.",
+				"noRole": "⚠️ Aucun rôle n'est suivi : personne ne sera ajouté. Utilisez {{- cmd}}.",
+				"noRoleIn": "⚠️ Aucun rôle n'est associé à un salon : personne ne sera ajouté. Utilisez {{- cmd}}."
+			},
+			"when": {
+				"auto": "⚡ **Quand** : {{- events}} et avec {{- update}}",
+				"manual": "⚡ **Quand** : uniquement avec {{- update}} (mode manuel, voir {{- auto}})"
+			},
+			"where": {
+				"all": "🧵 **Où** : tous les fils",
+				"exceptIgnored": "🧵 **Où** : tous les fils, sauf les salons ignorés ({{- count}})",
+				"followed": "🧵 **Où** : uniquement les fils des salons suivis ({{- count}})"
+			},
+			"who": {
+				"all": "👥 **Qui** : toutes les personnes qui peuvent voir le fil",
+				"exceptIgnored": "👥 **Qui** : toutes les personnes qui peuvent voir le fil, sauf les rôles ignorés ({{- count}})",
+				"followed": "👥 **Qui** : uniquement les membres ayant un rôle suivi ({{- count}})",
+				"roleIn": "👥 **Qui** : uniquement les rôles associés à des salons, dans ces salons ({{- count}} rôle(s))"
+			}
+		},
 		"newMember": {
 			"display": "Arrivée d'un nouveau membre",
 			"name": "Arrivée d'un membre"
@@ -168,8 +208,8 @@
 		"description": "Mise à jour uniquement sur les rôles/canaux suivis",
 		"error": {
 			"conflictTracked": "{{- item}} est déjà ignoré. Retirez-le des ignorés avant de le suivre.",
-			"followChannel": "Cette commande ne peut être utilisé que lorsque le mode **Channel uniquement** est activé.\nPour ne plus suivre certains salons, merci d'utiliser la commande </ignore channel:{{- id}}>",
-			"role": "Cette commande ne peut être utilisé que lorsque le mode **role uniquement** est activé.\nPour ne plus suivre certains rôles, merci d'utiliser la commande </ignore role:{{- id}}>"
+			"followChannel": "Cette commande ne fonctionne qu'avec le mode **Channel uniquement**. Activez-le avec {{- mode}}, ou utilisez {{- cmd}} pour exclure des salons à la place.",
+			"role": "Cette commande ne fonctionne qu'avec le mode **Rôle uniquement**. Activez-le avec {{- mode}}, ou utilisez {{- cmd}} pour exclure des rôles à la place."
 		},
 		"list": {
 			"description": "Affiche les rôles et les channels suivis",
@@ -197,9 +237,9 @@
 		"description": "Exclure des channels ou rôle des mises-à-jours",
 		"error": {
 			"conflictTracked": "{{- item}} est déjà suivi. Retirez-le des suivis avant de l'ignorer.",
-			"followChannel": "Cette commande ne peut pas être activé lorsque le mode **Channel uniquement** est activé.\nPour ne plus suivre certains salons, merci d'utiliser la commande </follow channel:{{- id}}>",
-			"followRole": "Cette commande ne peut pas être activé lorsque le mode **role uniquement** est activé.\nPour ne plus suivre certains rôles, merci d'utiliser la commande </follow role:{{- id}}>",
-			"followRoleIn": "Cette commande ne peut pas être activé lorsque le mode **[@role] dans [#channel]** est activé.\nPour ne plus suivre certains salons ou rôle, merci d'utiliser la commande </follow specific:{{- id}}>"
+			"followChannel": "Le mode **Channel uniquement** est activé : seuls les salons suivis sont mis à jour, il n'y a donc rien à ignorer. Gérez les salons suivis avec {{- cmd}}, ou désactivez le mode avec {{- mode}}.",
+			"followRole": "Le mode **Rôle uniquement** est activé : seuls les rôles suivis sont ajoutés, il n'y a donc rien à ignorer. Gérez les rôles suivis avec {{- cmd}}, ou désactivez le mode avec {{- mode}}.",
+			"followRoleIn": "Le mode **[@role] dans [#channel]** est activé : seuls les rôles associés avec {{- cmd}} sont ajoutés. Désactivez-le avec {{- mode}} pour utiliser cette commande."
 		},
 		"list": {
 			"description": "Liste de tous les canaux, fils de discussion, catégories et rôles ignorés",
@@ -268,8 +308,8 @@
 	"roleIn": {
 		"button": "Ouvrir le menu",
 		"error": {
-			"need": "Vous devez d'abord activer le mode \"suivre [@role] dans [#channel]\".",
-			"otherMode": "Vous ne pouvez pas utiliser cette commande avec les autres modes de suivi."
+			"need": "Cette commande nécessite le mode **[@role] dans [#channel]**. Activez-le avec {{- mode}}.",
+			"otherMode": "Cette commande n'est pas utilisable lorsque **Rôle uniquement** ou **Channel uniquement** est activé. Désactivez-les avec {{- mode}}."
 		},
 		"noLonger": {
 			"any": "Le rôle {{- mention}} n'est plus {{- on}} dans aucun salon."

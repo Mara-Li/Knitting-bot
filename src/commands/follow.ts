@@ -11,7 +11,7 @@ import {
 	removeRoleIn,
 	roleInSelectorsForType,
 } from "../menus";
-import { getCommandId } from "../utils";
+import { commandMention } from "../utils";
 import { mapToStr } from "./index";
 import "../discord_ext.js";
 import "uniformize";
@@ -119,7 +119,8 @@ export default {
 				if (!db.settings.get(guild, "configuration.followOnlyChannel")) {
 					await interaction.reply({
 						content: ul("follow.error.followChannel", {
-							id: await getCommandId("ignore", interaction.guild),
+							cmd: commandMention(interaction.client, "ignore", "channel"),
+							mode: commandMention(interaction.client, "config", "mode"),
 						}),
 					});
 					return;
@@ -132,7 +133,8 @@ export default {
 				if (!db.settings.get(guild, "configuration.followOnlyRole")) {
 					await interaction.reply({
 						content: ul("follow.error.role", {
-							id: await getCommandId("ignore", interaction.guild),
+							cmd: commandMention(interaction.client, "ignore", "role"),
+							mode: commandMention(interaction.client, "config", "mode"),
 						}),
 					});
 					return;

@@ -12,6 +12,8 @@ Displays the current modes and allows you to change them. You can:
 - Only follow a specific role.
 - Use the `[@role] for [@channel]` mode, which cannot be used with other modes.
 
+The menu explains each mode and shows the current behavior. A warning is displayed when a mode is enabled but nothing is followed yet (in that case, nobody is added).
+
 ## `/config auto`
 
 Displays the current automatic events and allows you to change them. You can enable or disable the following automatic events:
@@ -46,6 +48,6 @@ With this command, you can change this placeholder message to a custom one.
 
 ## `/config display`
 
-Display the actual server configuration.
+Display the actual server configuration, with a summary of what the bot currently does: **who** is added, **where** and **when**.
 
 [^1]: Channel includes here thread, channel, forum and category.

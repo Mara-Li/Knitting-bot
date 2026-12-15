@@ -21,6 +21,8 @@ import {
 
 import "../discord_ext.js";
 import dedent from "dedent";
+import { commandMention } from "../utils";
+import { describeBehavior, explainModes } from "../utils/behavior";
 
 export default {
 	data: new Djs.SlashCommandBuilder()
@@ -249,7 +251,7 @@ async function handleModeConfig(
 	if (!interaction.guild) return;
 
 	const row = reloadButtonMode(interaction.guild.id, ul);
-	const embed = displayModeMenu(interaction.guild.id, ul);
+	const embed = displayModeMenu(interaction.guild, ul);
 
 	await interaction.reply({
 		components: row,
@@ -269,7 +271,7 @@ async function handleAutoUpdateConfig(
 	if (!interaction.guild) return;
 
 	const rows = reloadButtonAuto(interaction.guild.id, ul);
-	const embeds = autoUpdateMenu(interaction.guild.id, ul);
+	const embeds = autoUpdateMenu(interaction.guild, ul);
 
 	await interaction.reply({
 		components: rows,
@@ -349,12 +351,15 @@ async function setupMessageCollector(
 /**
  * Display Mode menu as an embed
  */
-function displayModeMenu(guildID: string, ul: Translation): Djs.EmbedBuilder {
+function displayModeMenu(guild: Djs.Guild, ul: Translation): Djs.EmbedBuilder {
 	const config =
-		db.settings.get(guildID, "configuration") ?? db.defaultValues.configuration;
+		db.settings.get(guild.id, "configuration") ?? db.defaultValues.configuration;
 	return new Djs.EmbedBuilder()
 		.setColor("#0099ff")
 		.setTitle(ul("configuration.menu.mode.title"))
+		.setDescription(
+			`${explainModes(guild.client, ul)}\n\n### ${ul("configuration.modeInfo.current")}\n${describeBehavior(guild, ul)}`
+		)
 		.addFields(
 			{
 				inline: true,
@@ -378,12 +383,17 @@ function displayModeMenu(guildID: string, ul: Translation): Djs.EmbedBuilder {
 		);
 }
 
-function autoUpdateMenu(guildID: string, ul: Translation): Djs.EmbedBuilder {
+function autoUpdateMenu(guild: Djs.Guild, ul: Translation): Djs.EmbedBuilder {
 	const config =
-		db.settings.get(guildID, "configuration") ?? db.defaultValues.configuration;
+		db.settings.get(guild.id, "configuration") ?? db.defaultValues.configuration;
+	const desc = [
+		ul("configuration.autoInfo.desc", { update: commandMention(guild.client, "update") }),
+		ul("configuration.autoInfo.auditLog", { name: ul("configuration.member.name") }),
+	].join("\n\n");
 	return new Djs.EmbedBuilder()
 		.setColor("#0099ff")
 		.setTitle(ul("configuration.menu.autoUpdate.title"))
+		.setDescription(desc)
 		.addFields(
 			{
 				inline: true,
@@ -393,7 +403,7 @@ function autoUpdateMenu(guildID: string, ul: Translation): Djs.EmbedBuilder {
 			{
 				inline: true,
 				name: ul("configuration.member.title"),
-				value: enabledOrDisabled(config.onNewMember, ul),
+				value: enabledOrDisabled(config.onMemberUpdate, ul),
 			}
 		)
 		.addFields({ name: "\u200A", value: "\u200A" })
@@ -401,7 +411,7 @@ function autoUpdateMenu(guildID: string, ul: Translation): Djs.EmbedBuilder {
 			{
 				inline: true,
 				name: ul("configuration.newMember.display"),
-				value: enabledOrDisabled(config.onMemberUpdate, ul),
+				value: enabledOrDisabled(config.onNewMember, ul),
 			},
 			{
 				inline: true,
@@ -444,7 +454,7 @@ async function updateConfig(
 		(followOnlyRoleIn &&
 			(command === "followOnlyChannel" || command === "followOnlyRole"))
 	) {
-		const embed = displayModeMenu(interaction.guild.id, ul);
+		const embed = displayModeMenu(interaction.guild, ul);
 		const rows = reloadButtonMode(interaction.guild.id, ul);
 		await interaction.editReply({ components: rows, embeds: [embed] });
 	} else if (command === "manualMode") {
@@ -469,7 +479,7 @@ async function updateConfig(
 			for (const cmd of names)
 				db.settings.set(interaction.guild.id, true, `configuration.${cmd}`);
 		}
-		const embed = autoUpdateMenu(interaction.guild.id, ul);
+		const embed = autoUpdateMenu(interaction.guild, ul);
 		//reload buttons
 		const rows = reloadButtonAuto(interaction.guild.id, ul);
 		await interaction.editReply({ components: rows, embeds: [embed] });
@@ -499,10 +509,10 @@ async function updateConfig(
 		let rows: { type: number; components: Djs.ButtonBuilder[] }[];
 		if (commandType.Mode.includes(command as string)) {
 			rows = reloadButtonMode(interaction.guild.id, ul);
-			embed = displayModeMenu(interaction.guild.id, ul);
+			embed = displayModeMenu(interaction.guild, ul);
 		} else {
 			rows = reloadButtonAuto(interaction.guild.id, ul);
-			embed = autoUpdateMenu(interaction.guild.id, ul);
+			embed = autoUpdateMenu(interaction.guild, ul);
 		}
 		await interaction.editReply({ components: rows, embeds: [embed] });
 	}
@@ -724,6 +734,16 @@ async function displayConfig(interaction: Djs.ChatInputCommandInteraction) {
                         `)
 						)
 					)
+			)
+			.addSeparatorComponents(
+				new Djs.SeparatorBuilder()
+					.setSpacing(Djs.SeparatorSpacingSize.Small)
+					.setDivider(true)
+			)
+			.addTextDisplayComponents(
+				new Djs.TextDisplayBuilder().setContent(
+					`# ${ul("configuration.display.summary")}\n${describeBehavior(interaction.guild, ul)}`
+				)
 			)
 			.addSeparatorComponents(
 				new Djs.SeparatorBuilder()

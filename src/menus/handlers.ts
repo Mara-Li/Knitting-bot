@@ -8,7 +8,7 @@ import type {
 	TChannel,
 	Translation,
 } from "../interfaces";
-import { resolveChannelsByIds } from "../utils";
+import { commandMention, resolveChannelsByIds } from "../utils";
 import { respondInteraction } from "./paginated";
 import { deletePaginationState } from "./state";
 import { resolveIds } from "./utils";
@@ -481,7 +481,9 @@ export async function checkRoleInConstraints(
 			db.settings.get(guildID, "configuration.followOnlyRole"))
 	) {
 		await interaction.reply({
-			content: ul("roleIn.error.otherMode"),
+			content: ul("roleIn.error.otherMode", {
+				mode: commandMention(interaction.client, "config", "mode"),
+			}),
 			flags: Djs.MessageFlags.Ephemeral,
 		});
 		return false;
@@ -489,7 +491,9 @@ export async function checkRoleInConstraints(
 
 	if (!db.settings.get(guildID, "configuration.followOnlyRoleIn") && mode === "follow") {
 		await interaction.reply({
-			content: ul("roleIn.error.need"),
+			content: ul("roleIn.error.need", {
+				mode: commandMention(interaction.client, "config", "mode"),
+			}),
 			flags: Djs.MessageFlags.Ephemeral,
 		});
 		return false;
