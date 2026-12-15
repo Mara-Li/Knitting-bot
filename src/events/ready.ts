@@ -1,5 +1,5 @@
 import type { Client } from "discord.js";
-import { ALL_COMMANDS } from "../commands";
+import { registerCommands } from "../commands";
 import { VERSION } from "../interfaces";
 import { schedulePrune } from "../utils/prune";
 
@@ -9,9 +9,19 @@ export default (client: Client): void => {
 
 		console.info(`${client.user.username} is online; v.${VERSION}`);
 
-		const serializedCommands = ALL_COMMANDS.map((command) => command.data.toJSON());
-		await client.application.commands.set(serializedCommands);
-		console.info("Done registering commands.");
+		// Commands are registered per guild: remove the old global ones to avoid duplicates
+		const global = await client.application.commands.fetch();
+		if (global.size > 0) await client.application.commands.set([]);
+
+		const guilds = [...client.guilds.cache.values()];
+		const results = await Promise.allSettled(
+			guilds.map((guild) => registerCommands(guild))
+		);
+		results.forEach((result, i) => {
+			if (result.status === "rejected")
+				console.warn(`Failed to register commands in ${guilds[i].id}`, result.reason);
+		});
+		console.info(`Done registering commands in ${guilds.length} guild(s).`);
 		schedulePrune(client);
 	});
 };

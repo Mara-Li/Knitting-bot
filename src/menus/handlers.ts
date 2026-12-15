@@ -482,7 +482,7 @@ export async function checkRoleInConstraints(
 	) {
 		await interaction.reply({
 			content: ul("roleIn.error.otherMode", {
-				mode: commandMention(interaction.client, "config", "mode"),
+				mode: commandMention(interaction.guild, "config", "mode"),
 			}),
 			flags: Djs.MessageFlags.Ephemeral,
 		});
@@ -492,7 +492,7 @@ export async function checkRoleInConstraints(
 	if (!db.settings.get(guildID, "configuration.followOnlyRoleIn") && mode === "follow") {
 		await interaction.reply({
 			content: ul("roleIn.error.need", {
-				mode: commandMention(interaction.client, "config", "mode"),
+				mode: commandMention(interaction.guild, "config", "mode"),
 			}),
 			flags: Djs.MessageFlags.Ephemeral,
 		});

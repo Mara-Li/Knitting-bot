@@ -15,7 +15,6 @@ function trackedChannels(guildId: string, mode: CommandMode) {
  * Plain-language summary of what the bot currently does in the guild.
  */
 export function describeBehavior(guild: Djs.Guild, ul: Translation) {
-	const client = guild.client;
 	const config =
 		db.settings.get(guild.id, "configuration") ?? db.defaultValues.configuration;
 	const lines: string[] = [];
@@ -26,7 +25,7 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 		if (count === 0)
 			lines.push(
 				ul("configuration.modeInfo.warning.noRoleIn", {
-					cmd: commandMention(client, "follow", "specific"),
+					cmd: commandMention(guild, "follow", "specific"),
 				})
 			);
 	} else if (config.followOnlyRole) {
@@ -35,7 +34,7 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 		if (count === 0)
 			lines.push(
 				ul("configuration.modeInfo.warning.noRole", {
-					cmd: commandMention(client, "follow", "role"),
+					cmd: commandMention(guild, "follow", "role"),
 				})
 			);
 	} else {
@@ -53,7 +52,7 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 		if (count === 0)
 			lines.push(
 				ul("configuration.modeInfo.warning.noChannel", {
-					cmd: commandMention(client, "follow", "channel"),
+					cmd: commandMention(guild, "follow", "channel"),
 				})
 			);
 	} else {
@@ -65,7 +64,7 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 		);
 	}
 
-	const update = commandMention(client, "update");
+	const update = commandMention(guild, "update");
 	const events = [
 		config.onThreadCreated && ul("configuration.modeInfo.events.thread"),
 		config.onChannelUpdate && ul("configuration.modeInfo.events.channel"),
@@ -75,7 +74,7 @@ export function describeBehavior(guild: Djs.Guild, ul: Translation) {
 	lines.push(
 		config.manualMode || events.length === 0
 			? ul("configuration.modeInfo.when.manual", {
-					auto: commandMention(client, "config", "auto"),
+					auto: commandMention(guild, "config", "auto"),
 					update,
 				})
 			: ul("configuration.modeInfo.when.auto", { events: events.join(", "), update })

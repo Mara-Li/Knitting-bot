@@ -119,8 +119,8 @@ export default {
 				if (!db.settings.get(guild, "configuration.followOnlyChannel")) {
 					await interaction.reply({
 						content: ul("follow.error.followChannel", {
-							cmd: commandMention(interaction.client, "ignore", "channel"),
-							mode: commandMention(interaction.client, "config", "mode"),
+							cmd: commandMention(interaction.guild, "ignore", "channel"),
+							mode: commandMention(interaction.guild, "config", "mode"),
 						}),
 					});
 					return;
@@ -133,8 +133,8 @@ export default {
 				if (!db.settings.get(guild, "configuration.followOnlyRole")) {
 					await interaction.reply({
 						content: ul("follow.error.role", {
-							cmd: commandMention(interaction.client, "ignore", "role"),
-							mode: commandMention(interaction.client, "config", "mode"),
+							cmd: commandMention(interaction.guild, "ignore", "role"),
+							mode: commandMention(interaction.guild, "config", "mode"),
 						}),
 					});
 					return;

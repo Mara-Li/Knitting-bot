@@ -499,7 +499,7 @@ function autoSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 	return [
 		section(
 			ul("configuration.disable.name"),
-			ul("panel.auto.manual", { update: commandMention(guild.client, "update") }),
+			ul("panel.auto.manual", { update: commandMention(guild, "update") }),
 			toggleButton("manualMode", config.manualMode, ul, closed)
 		),
 		...events.map(([key, title, desc]) =>
@@ -521,7 +521,7 @@ export function renderPanel(
 			.setSpacing(Djs.SeparatorSpacingSize.Small)
 			.setDivider(true);
 	const intro = ul(`panel.${page}.intro`, {
-		ignore: commandMention(guild.client, "ignore"),
+		ignore: commandMention(guild, "ignore"),
 	});
 
 	const container = new Djs.ContainerBuilder()
@@ -554,7 +554,7 @@ export function renderPanel(
 	if (closed) {
 		container.addTextDisplayComponents(
 			new Djs.TextDisplayBuilder().setContent(
-				`-# ${ul("panel.expired", { cmd: commandMention(guild.client, "config", "mode") })}`
+				`-# ${ul("panel.expired", { cmd: commandMention(guild, "config", "mode") })}`
 			)
 		);
 		return [container];

@@ -1,8 +1,8 @@
 import type { Client } from "discord.js";
-import { ALL_COMMANDS } from "../commands";
+import { registerCommands } from "../commands";
 import db from "../database";
 /**
- * When the bot arrive on a server, check all thread and add members that have the permission to view the thread
+ * When the bot joins a server, register its commands and initialize its data
  * @param {Client} client - Discord.js Client
  * @returns {void}
  */
@@ -10,9 +10,7 @@ import db from "../database";
 export default (client: Client): void => {
 	client.on("guildCreate", async (guild) => {
 		try {
-			for (const command of ALL_COMMANDS) {
-				await guild.commands.create(command.data);
-			}
+			await registerCommands(guild);
 		} catch (error) {
 			console.error(error);
 		}
