@@ -331,8 +331,13 @@
 				"ignore": "ℹ️ Retiré(s) de la liste des ignorés : {{- items}}"
 			},
 			"roleIn": "En mode **{{- name}}**, chaque rôle est associé à ses salons avec {{- cmd}}.",
+			"roleInHint": "Modifier avec {{- cmd}}.",
+			"roleInTitle": {
+				"follow": "Rôles associés à des salons",
+				"ignore": "Rôles ignorés dans certains salons"
+			},
 			"rolesPlaceholder": "Choisir des rôles",
-			"tooMany": "Plus de 25 éléments : utilisez {{- cmd}}, qui gère la pagination."
+			"tooMany": "Plus de 25 éléments : modifiez-les avec {{- cmd}}, qui gère la pagination."
 		},
 		"missingAuditLog": "⚠️ Knitting a besoin de la permission **Voir les logs du serveur** pour suivre les changements de rôles.",
 		"modes": {

@@ -52,6 +52,6 @@ To remove a role, simply select `delete` in the type.
 > [!info]
 > `/ignore list`
 
-Display the channel and roles ignored.
+Display the channel and roles ignored. Opens the configuration panel on the **Follow & ignore lists** page, where the lists used by the active modes can also be edited directly.
 
 [^1]: Channel includes here thread, channel, forum and category.

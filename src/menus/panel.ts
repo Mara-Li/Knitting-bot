@@ -42,6 +42,8 @@ const TOGGLE_KEYS: ToggleKey[] = [
 ];
 
 const PREFIX = "panel";
+// Lists contain role mentions: never ping them
+const NO_MENTIONS: Djs.MessageMentionOptions = { parse: [] };
 
 function getConfig(guildId: string): Configuration {
 	return db.settings.get(guildId, "configuration") ?? db.defaultValues.configuration;
@@ -182,6 +184,13 @@ function saveChannels(
 	return movedWarning(ul, other, moved.map(Djs.channelMention));
 }
 
+const MAX_LINES = 15;
+
+function shortList(mentions: string[], max = 40) {
+	const shown = mentions.slice(0, max).join(", ");
+	return mentions.length > max ? `${shown}… (+${mentions.length - max})` : shown;
+}
+
 function addListsPage(
 	container: Djs.ContainerBuilder,
 	guild: Djs.Guild,
@@ -191,9 +200,14 @@ function addListsPage(
 	const client = guild.client;
 	const text = (content: string) =>
 		container.addTextDisplayComponents(new Djs.TextDisplayBuilder().setContent(content));
-	const tooMany = (mode: CommandMode, sub: string) =>
-		text(`-# ${ul("panel.lists.tooMany", { cmd: commandMention(client, mode, sub) })}`);
+	const tooMany = (mode: CommandMode, sub: string, mentions: string[]) =>
+		text(
+			`${shortList(mentions)}\n-# ${ul("panel.lists.tooMany", { cmd: commandMention(client, mode, sub) })}`
+		);
 	const modes = listModes(guild.id);
+	// The "specific" lists that apply: followed in role-in mode, ignored otherwise
+	const roleInMode: CommandMode = modes.roles ? "ignore" : "follow";
+	const roleIns = db.settings.get(guild.id, `${roleInMode}.onlyRoleIn`) ?? [];
 
 	if (!modes.roles) {
 		text(
@@ -208,7 +222,7 @@ function addListsPage(
 		text(
 			`**${ul(`panel.lists.${mode}.roles`)}**\n${ul(`panel.lists.${mode}.rolesDesc`)}`
 		);
-		if (ids.length > MAX_SELECT) tooMany(mode, "role");
+		if (ids.length > MAX_SELECT) tooMany(mode, "role", ids.map(Djs.roleMention));
 		else
 			container.addActionRowComponents(
 				new Djs.ActionRowBuilder<Djs.RoleSelectMenuBuilder>().addComponents(
@@ -229,7 +243,8 @@ function addListsPage(
 	text(
 		`**${ul(`panel.lists.${mode}.channels`)}**\n${ul(`panel.lists.${mode}.channelsDesc`)}`
 	);
-	if (visible.length > MAX_SELECT) tooMany(mode, "channel");
+	if (visible.length > MAX_SELECT)
+		tooMany(mode, "channel", visible.map(Djs.channelMention));
 	else
 		container.addActionRowComponents(
 			new Djs.ActionRowBuilder<Djs.ChannelSelectMenuBuilder>().addComponents(
@@ -251,6 +266,19 @@ function addListsPage(
 		);
 	const hidden = ids.length - visible.length;
 	if (hidden > 0) text(`-# ${ul("panel.lists.hidden", { count: hidden })}`);
+
+	if (roleIns.length > 0 || roleInMode === "follow") {
+		const lines = roleIns
+			.slice(0, MAX_LINES)
+			.map(
+				(r) =>
+					`- ${Djs.roleMention(r.roleId)} → ${shortList(r.channelIds.map(Djs.channelMention), 10)}`
+			);
+		if (roleIns.length > MAX_LINES) lines.push(`- … (+${roleIns.length - MAX_LINES})`);
+		text(
+			`**${ul(`panel.lists.roleInTitle.${roleInMode}`)}**\n${lines.join("\n") || ul("common.none")}\n-# ${ul("panel.lists.roleInHint", { cmd: commandMention(client, roleInMode, "specific") })}`
+		);
+	}
 }
 
 function toggleButton(
@@ -441,6 +469,7 @@ export async function openPanel(
 	let page = startPage;
 
 	await interaction.reply({
+		allowedMentions: NO_MENTIONS,
 		components: renderPanel(guild, ul, page),
 		flags: Djs.MessageFlags.IsComponentsV2,
 	});
@@ -465,12 +494,18 @@ export async function openPanel(
 			const key = i.customId.split(":")[2] as ToggleKey;
 			if (TOGGLE_KEYS.includes(key)) warning = toggle(guild, key, ul);
 		}
-		await i.update({ components: renderPanel(guild, ul, page, { warning }) });
+		await i.update({
+			allowedMentions: NO_MENTIONS,
+			components: renderPanel(guild, ul, page, { warning }),
+		});
 	});
 
 	collector.on("end", async () => {
 		await interaction
-			.editReply({ components: renderPanel(guild, ul, page, { closed: true }) })
+			.editReply({
+				allowedMentions: NO_MENTIONS,
+				components: renderPanel(guild, ul, page, { closed: true }),
+			})
 			.catch(() => undefined);
 	});
 }

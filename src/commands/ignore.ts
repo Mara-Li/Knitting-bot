@@ -12,8 +12,8 @@ import {
 	roleInSelectorsForType,
 } from "../menus";
 import { commandMention } from "../utils";
-import { mapToStr } from "./index";
 import "../discord_ext.js";
+import { openPanel } from "../menus/panel";
 import "uniformize";
 
 export default {
@@ -168,91 +168,14 @@ export default {
 				break;
 			}
 			case t("common.list"):
-				await displayIgnored(interaction, ul);
+				await openPanel(interaction, "lists");
 				break;
 			default:
-				await displayIgnored(interaction, ul);
+				await openPanel(interaction, "lists");
 				break;
 		}
 	},
 };
-
-/**
- * Display the list of ignored channels.
- * Display the embed based on the configuration.
- */
-async function displayIgnored(
-	interaction: Djs.ChatInputCommandInteraction,
-	ul: Translation
-) {
-	if (!interaction.guild) return;
-	const guildID = interaction.guild.id;
-	const ignored = mapToStr("ignore", guildID);
-	const roleIn = db.settings.get(guildID, "ignore.onlyRoleIn");
-	const {
-		rolesNames: ignoredRolesNames,
-		categoriesNames: ignoredCategoriesNames,
-		threadsNames: ignoredThreadsNames,
-		channelsNames: ignoredChannelsNames,
-		rolesInNames: ignoredRolesIn,
-		forumNames: ignoredForumNames,
-	} = ignored;
-
-	let embed: Djs.EmbedBuilder;
-	if (db.settings.get(guildID, "configuration.followOnlyChannel")) {
-		embed = new Djs.EmbedBuilder()
-			.setColor("#2f8e7d")
-			.setTitle(ul("ignore.list.title"))
-			.addFields({
-				name: ul("common.category"),
-				value: ignoredCategoriesNames || ul("common.none"),
-			})
-			.addFields({
-				name: ul("common.thread"),
-				value: ignoredThreadsNames || ul("common.none"),
-			})
-			.addFields({
-				name: ul("common.channel"),
-				value: ignoredChannelsNames || ul("common.none"),
-			})
-			.addFields({
-				name: ul("common.forum"),
-				value: ignoredForumNames || ul("common.none"),
-			});
-		if (db.settings.get(guildID, "configuration.followOnlyRole")) {
-			embed.addFields({
-				name: ul("common.role").toTitle(),
-				value: ignoredRolesNames || ul("common.none"),
-			});
-		}
-	} else if (db.settings.get(guildID, "configuration.followOnlyRole")) {
-		embed = new Djs.EmbedBuilder()
-			.setColor("#2f8e7d")
-			.setTitle(ul("ignore.list.title"))
-			.setDescription(ignoredRolesNames || ul("common.none"));
-	} else if (db.settings.get(guildID, "configuration.followOnlyRoleIn")) {
-		embed = new Djs.EmbedBuilder()
-			.setColor("#2f8e7d")
-			.setTitle(ul("ignore.roleIn.title"))
-			.setDescription(ignoredRolesIn || ul("common.none"));
-	} else {
-		embed = new Djs.EmbedBuilder().setColor("#2f8e7d").setTitle(ul("common.disabled"));
-	}
-
-	if (roleIn && roleIn.length > 0) {
-		const embed2 = new Djs.EmbedBuilder()
-			.setTitle(ul("ignore.roleIn.title"))
-			.setColor("#2f8e7d")
-			.setDescription(ignoredRolesIn);
-		await interaction.reply({
-			embeds: [embed, embed2],
-		});
-	} else {
-		await interaction.reply({
-			embeds: [embed],
-		});
-	}
-}
 
 /**
  * Ignore-unignore a role via modal

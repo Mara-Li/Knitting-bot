@@ -331,8 +331,13 @@
 				"ignore": "ℹ️ Removed from the ignored list: {{- items}}"
 			},
 			"roleIn": "In **{{- name}}** mode, each role is linked to its channels with {{- cmd}}.",
+			"roleInHint": "Edit with {{- cmd}}.",
+			"roleInTitle": {
+				"follow": "Roles linked to channels",
+				"ignore": "Roles ignored in some channels"
+			},
 			"rolesPlaceholder": "Select roles",
-			"tooMany": "More than 25 items: use {{- cmd}}, which supports pagination."
+			"tooMany": "More than 25 items: edit them with {{- cmd}}, which supports pagination."
 		},
 		"missingAuditLog": "⚠️ Knitting needs the **View Audit Log** permission to follow member role changes.",
 		"modes": {

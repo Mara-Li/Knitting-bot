@@ -49,6 +49,6 @@ Pour supprimer un rôle, il suffit de sélectionner `supprimer`.
 > [!info]
 > `/ignore liste`
 
-Permet d'afficher la liste des rôles et des salons ignorés.
+Permet d'afficher la liste des rôles et des salons ignorés. Ouvre le panneau de configuration sur la page **Suivis et exclusions**, où les listes utilisées par les modes actifs peuvent aussi être modifiées directement.
 
 [^1]: Le channel inclut ici les threads, channels, forums et catégories.

@@ -12,8 +12,8 @@ import {
 	roleInSelectorsForType,
 } from "../menus";
 import { commandMention } from "../utils";
-import { mapToStr } from "./index";
 import "../discord_ext.js";
+import { openPanel } from "../menus/panel";
 import "uniformize";
 
 export default {
@@ -142,7 +142,7 @@ export default {
 				await followThisRole(interaction, ul);
 				break;
 			case t("common.list"):
-				await displayFollowed(interaction, ul);
+				await openPanel(interaction, "lists");
 				break;
 			case t("common.roleIn"): {
 				const opt = options.getString("type", true);
@@ -163,79 +163,11 @@ export default {
 				break;
 			}
 			default:
-				await displayFollowed(interaction, ul);
+				await openPanel(interaction, "lists");
 				break;
 		}
 	},
 };
-
-/**
- * Display the list of the followed channels.
- * Display the embed based on the configuration:
- * - Followed categories if the CommandName.followOnlyChannel is true
- * - Followed roles if the CommandName.followOnlyRole is true
- * - Followed roles in chan
- */
-async function displayFollowed(
-	interaction: Djs.ChatInputCommandInteraction,
-	ul: Translation
-) {
-	if (!interaction.guild) return;
-	const guildID = interaction.guild.id;
-	const followed = mapToStr("follow", guildID);
-	const {
-		rolesNames: followedRolesNames,
-		categoriesNames: followedCategoriesNames,
-		threadsNames: followedThreadsNames,
-		channelsNames: followedChannelsNames,
-		rolesInNames: followedRolesInNames,
-		forumNames: followedForumNames,
-	} = followed;
-	let embed: Djs.EmbedBuilder;
-	if (db.settings.get(guildID, "configuration.followOnlyChannel")) {
-		embed = new Djs.EmbedBuilder()
-			.setColor("#2f8e7d")
-			.setTitle(ul("follow.list.title"))
-			.addFields({
-				name: ul("common.category"),
-				value: followedCategoriesNames || ul("common.none"),
-			})
-			.addFields({
-				name: ul("common.thread"),
-				value: followedThreadsNames || ul("common.none"),
-			})
-			.addFields({
-				name: ul("common.channel"),
-				value: followedChannelsNames || ul("common.none"),
-			})
-			.addFields({
-				name: ul("common.forum"),
-				value: followedForumNames || ul("common.none"),
-			});
-		if (db.settings.get(guildID, "configuration.followOnlyRole")) {
-			embed.addFields({
-				name: ul("common.role").toTitle(),
-				value: followedRolesNames || ul("common.none"),
-			});
-		}
-	} else if (db.settings.get(guildID, "configuration.followOnlyRole")) {
-		embed = new Djs.EmbedBuilder()
-			.setColor("#2f8e7d")
-			.setTitle(ul("follow.list.title"))
-			.setDescription(followedRolesNames || ul("common.none"));
-	} else if (db.settings.get(guildID, "configuration.followOnlyRoleIn")) {
-		embed = new Djs.EmbedBuilder()
-			.setColor("#2f8e7d")
-			.setTitle(ul("follow.list.roleIn"))
-			.setDescription(followedRolesInNames || ul("common.none"));
-	} else {
-		embed = new Djs.EmbedBuilder().setColor("#2f8e7d").setTitle(ul("common.disabled"));
-	}
-
-	await interaction.reply({
-		embeds: [embed],
-	});
-}
 
 /**
  * Follow-unfollow a role via modal

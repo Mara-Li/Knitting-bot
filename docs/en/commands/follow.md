@@ -43,4 +43,4 @@ To remove a role, simply select `delete` in the type.
 > [!info]
 > `/follow list`
 
-Display the channel and roles followed.
+Display the channel and roles followed. Opens the configuration panel on the **Follow & ignore lists** page, where the lists used by the active modes can also be edited directly.
