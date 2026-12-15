@@ -99,8 +99,7 @@ export default {
 
 			const channel = interaction.channel;
 			if (
-				!channel ||
-				!channel.isTextBased() ||
+				!channel?.isTextBased() ||
 				channel.isDMBased() ||
 				channel.isVoiceBased() ||
 				channel.isThread()
