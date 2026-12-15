@@ -181,6 +181,13 @@
 			}
 		},
 		"lists": {
+			"bulk": {
+				"added": "✅ {{count}} item(s) added.",
+				"button": "Bulk add",
+				"field": "Items {{from}} to {{to}}",
+				"hint": "Up to 25 per field. Items already in the list are skipped.",
+				"title": "Bulk add"
+			},
 			"channelsPlaceholder": "Select categories, channels, forums or threads",
 			"choose": "Choose the list to edit",
 			"fillNow": "ℹ️ **{{- mode}}** is enabled: add items to this list. While it's empty, nobody is added.",
@@ -201,11 +208,13 @@
 				"rolesDesc": "Members with one of these roles are never added."
 			},
 			"intro": "Choose the list to edit. Changes are saved right away.",
+			"limit": "25 items max per selection: a new page appears when this one is full. To add more at once, use **Bulk add**.",
 			"moved": {
 				"follow": "ℹ️ Removed from the followed list: {{- items}}",
 				"ignore": "ℹ️ Removed from the ignored list: {{- items}}"
 			},
 			"page": "Page {{- page}}/{{- total}}",
+			"roleInCount": "{{- role}}: {{count}} channel(s)",
 			"roleInEmpty": "No role linked yet.",
 			"roleInPick": "Choose a role to edit its channels",
 			"roleInTitle": {

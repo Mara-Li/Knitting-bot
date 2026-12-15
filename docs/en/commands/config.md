@@ -34,7 +34,13 @@ Channels include categories, text channels, forums and threads. Following or ign
 
 An item can't be both followed and ignored: adding it to a list removes it from the other.
 
-Discord selectors are limited to 25 items: beyond that, the list is split into pages (◀ ▶). For many channels, prefer categories.
+Discord selectors are limited to 25 items per submission: beyond that, the list is split into pages (◀ ▶), and a new page appears when the last one is full. If you pick more than 25 items in one selector, Discord rejects the submission and nothing is saved.
+
+To add many items at once, the **➕ Bulk add** button opens a window with 5 selectors, up to 125 items per submission. Items already in the list are skipped, and the list is paginated automatically.
+
+For roles linked to channels, the list shows how many channels each role has; pick a role to see and edit its channels.
+
+For many threads, prefer their category or forum: a single item applies to all their threads.
 
 ## ⚡ Triggers
 

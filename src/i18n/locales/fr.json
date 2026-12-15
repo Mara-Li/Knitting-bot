@@ -181,6 +181,13 @@
 			}
 		},
 		"lists": {
+			"bulk": {
+				"added": "✅ {{count}} élément(s) ajouté(s).",
+				"button": "Ajouter en masse",
+				"field": "Éléments {{from}} à {{to}}",
+				"hint": "Jusqu'à 25 par champ. Les éléments déjà présents sont ignorés.",
+				"title": "Ajouter en masse"
+			},
 			"channelsPlaceholder": "Choisir des catégories, salons, forums ou fils",
 			"choose": "Choisir la liste à modifier",
 			"fillNow": "ℹ️ **{{- mode}}** est activé : ajoutez des éléments à cette liste. Tant qu'elle est vide, personne n'est ajouté.",
@@ -201,11 +208,13 @@
 				"rolesDesc": "Les membres ayant l'un de ces rôles ne sont jamais ajoutés."
 			},
 			"intro": "Choisissez la liste à modifier. Les changements sont enregistrés immédiatement.",
+			"limit": "25 éléments maximum par sélection : une nouvelle page apparaît quand celle-ci est pleine. Pour en ajouter plus d'un coup, utilisez **Ajouter en masse**.",
 			"moved": {
 				"follow": "ℹ️ Retiré(s) de la liste des suivis : {{- items}}",
 				"ignore": "ℹ️ Retiré(s) de la liste des ignorés : {{- items}}"
 			},
 			"page": "Page {{- page}}/{{- total}}",
+			"roleInCount": "{{- role}} : {{count}} salon(s)",
 			"roleInEmpty": "Aucun rôle associé pour l'instant.",
 			"roleInPick": "Choisir un rôle pour modifier ses salons",
 			"roleInTitle": {
