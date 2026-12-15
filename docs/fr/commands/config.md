@@ -34,7 +34,13 @@ Les salons regroupent les catégories, salons textuels, forums et fils. Suivre o
 
 Un élément ne peut pas être à la fois suivi et ignoré : l'ajouter à une liste le retire de l'autre.
 
-Les sélecteurs de Discord sont limités à 25 éléments : au-delà, la liste est découpée en pages (◀ ▶). Pour un grand nombre de salons, privilégiez les catégories.
+Les sélecteurs de Discord sont limités à 25 éléments par validation : au-delà, la liste est découpée en pages (◀ ▶), et une nouvelle page apparaît quand la dernière est pleine. Si vous cochez plus de 25 éléments dans un même sélecteur, Discord refuse la validation et rien n'est enregistré.
+
+Pour ajouter beaucoup d'éléments d'un coup, le bouton **➕ Ajouter en masse** ouvre une fenêtre avec 5 sélecteurs, soit jusqu'à 125 éléments par validation. Les éléments déjà présents sont ignorés, et la liste est paginée automatiquement.
+
+Pour les rôles associés à des salons, la liste affiche le nombre de salons de chaque rôle ; choisissez un rôle pour voir et modifier ses salons.
+
+Pour un grand nombre de fils, privilégiez leur catégorie ou leur forum : un seul élément s'applique à tous leurs fils.
 
 ## ⚡ Déclenchement
 

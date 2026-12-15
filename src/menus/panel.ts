@@ -212,7 +212,7 @@ function movedWarning(ul: Translation, from: CommandMode, items: string[]) {
 }
 
 /**
- * Replace the current page of the edited list by the selection and save it.
+ * Replace the current page of the edited list by the selection (or append it) and save it.
  * Items also present in the opposite list are removed from it.
  */
 function saveSelection(
@@ -220,16 +220,21 @@ function saveSelection(
 	state: PanelState,
 	selected: string[],
 	types: Map<string, Djs.ChannelType>,
-	ul: Translation
+	ul: Translation,
+	append = false
 ) {
 	const { list, roleId } = state;
 	const { visible, hidden } = readList(guild, list, roleId);
 	const pages = paginate(visible);
-	const merged = [
-		...pages.slice(0, state.listPage).flat(),
-		...selected,
-		...pages.slice(state.listPage + 1).flat(),
-	].filter((id) => id !== guild.id);
+	const merged = (
+		append
+			? [...visible, ...selected]
+			: [
+					...pages.slice(0, state.listPage).flat(),
+					...selected,
+					...pages.slice(state.listPage + 1).flat(),
+				]
+	).filter((id) => id !== guild.id);
 	const ids = [...new Set(merged)];
 	const other = opposite(list.mode);
 
@@ -301,11 +306,6 @@ function saveSelection(
 	return movedWarning(ul, other, moved.map(Djs.channelMention));
 }
 
-function shortList(mentions: string[], max = 10) {
-	const shown = mentions.slice(0, max).join(", ");
-	return mentions.length > max ? `${shown}… (+${mentions.length - max})` : shown;
-}
-
 function addListsPage(
 	container: Djs.ContainerBuilder,
 	guild: Djs.Guild,
@@ -370,7 +370,7 @@ function addListsPage(
 			.slice(0, MAX_LINES)
 			.map(
 				(r) =>
-					`- ${Djs.roleMention(r.roleId)} → ${shortList(r.channelIds.map(Djs.channelMention))}`
+					`- ${ul("panel.lists.roleInCount", { count: r.channelIds.length, role: Djs.roleMention(r.roleId) })}`
 			);
 		if (entries.length > MAX_LINES) lines.push(`- … (+${entries.length - MAX_LINES})`);
 		text(lines.join("\n") || `-# ${ul("panel.lists.roleInEmpty")}`);
@@ -415,26 +415,36 @@ function addListsPage(
 		>().addComponents(select)
 	);
 
+	text(`-# ${ul("panel.lists.limit")}`);
+
+	const buttons = new Djs.ActionRowBuilder<Djs.ButtonBuilder>();
 	if (pages.length > 1)
-		container.addActionRowComponents(
-			new Djs.ActionRowBuilder<Djs.ButtonBuilder>().addComponents(
-				new Djs.ButtonBuilder()
-					.setCustomId(`${PREFIX}:listPage:prev`)
-					.setStyle(Djs.ButtonStyle.Secondary)
-					.setLabel("◀")
-					.setDisabled(closed || page === 0),
-				new Djs.ButtonBuilder()
-					.setCustomId(`${PREFIX}:listPage:current`)
-					.setStyle(Djs.ButtonStyle.Secondary)
-					.setLabel(ul("panel.lists.page", { page: page + 1, total: pages.length }))
-					.setDisabled(true),
-				new Djs.ButtonBuilder()
-					.setCustomId(`${PREFIX}:listPage:next`)
-					.setStyle(Djs.ButtonStyle.Secondary)
-					.setLabel("▶")
-					.setDisabled(closed || page === pages.length - 1)
-			)
+		buttons.addComponents(
+			new Djs.ButtonBuilder()
+				.setCustomId(`${PREFIX}:listPage:prev`)
+				.setStyle(Djs.ButtonStyle.Secondary)
+				.setLabel("◀")
+				.setDisabled(closed || page === 0),
+			new Djs.ButtonBuilder()
+				.setCustomId(`${PREFIX}:listPage:current`)
+				.setStyle(Djs.ButtonStyle.Secondary)
+				.setLabel(ul("panel.lists.page", { page: page + 1, total: pages.length }))
+				.setDisabled(true),
+			new Djs.ButtonBuilder()
+				.setCustomId(`${PREFIX}:listPage:next`)
+				.setStyle(Djs.ButtonStyle.Secondary)
+				.setLabel("▶")
+				.setDisabled(closed || page === pages.length - 1)
 		);
+	buttons.addComponents(
+		new Djs.ButtonBuilder()
+			.setCustomId(`${PREFIX}:bulk`)
+			.setStyle(Djs.ButtonStyle.Primary)
+			.setEmoji("➕")
+			.setLabel(ul("panel.lists.bulk.button"))
+			.setDisabled(closed)
+	);
+	container.addActionRowComponents(buttons);
 	if (hidden.length > 0) text(`-# ${ul("panel.lists.hidden", { count: hidden.length })}`);
 }
 
@@ -618,6 +628,40 @@ function addGeneralPage(
 	);
 }
 
+const BULK_FIELDS = 5;
+
+function bulkModal(list: ListRef, ul: Translation) {
+	const modal = new Djs.ModalBuilder()
+		.setCustomId(`${PREFIX}:bulkModal`)
+		.setTitle(ul("panel.lists.bulk.title"));
+	for (let n = 0; n < BULK_FIELDS; n++) {
+		const label = new Djs.LabelBuilder().setLabel(
+			ul("panel.lists.bulk.field", {
+				from: n * MAX_SELECT + 1,
+				to: (n + 1) * MAX_SELECT,
+			})
+		);
+		if (n === 0) label.setDescription(ul("panel.lists.bulk.hint"));
+		if (list.kind === "roles")
+			label.setRoleSelectMenuComponent(
+				new Djs.RoleSelectMenuBuilder()
+					.setCustomId(`bulk${n}`)
+					.setMaxValues(MAX_SELECT)
+					.setRequired(false)
+			);
+		else
+			label.setChannelSelectMenuComponent(
+				new Djs.ChannelSelectMenuBuilder()
+					.setCustomId(`bulk${n}`)
+					.setChannelTypes(...CHANNEL_TYPES)
+					.setMaxValues(MAX_SELECT)
+					.setRequired(false)
+			);
+		modal.addLabelComponents(label);
+	}
+	return modal;
+}
+
 function messageModal(guild: Djs.Guild, ul: Translation) {
 	const current = getConfig(guild.id).messageToSend;
 	const input = new Djs.TextInputBuilder()
@@ -788,6 +832,48 @@ export async function openPanel(
 			await submit.update({
 				allowedMentions: NO_MENTIONS,
 				components: renderPanel(guild, ul, state),
+			});
+			return;
+		}
+		if (i.isButton() && action === "bulk") {
+			const { list, roleId } = state;
+			await i.showModal(bulkModal(list, ul));
+			const submit = await i
+				.awaitModalSubmit({
+					filter: (m) =>
+						m.customId === `${PREFIX}:bulkModal` && m.user.id === interaction.user.id,
+					time: TIMEOUT,
+				})
+				.catch(() => undefined);
+			if (!submit?.isFromMessage()) return;
+			const ids: string[] = [];
+			const types = new Map<string, Djs.ChannelType>();
+			for (let n = 0; n < BULK_FIELDS; n++) {
+				if (list.kind === "roles")
+					ids.push(...(submit.fields.getSelectedRoles(`bulk${n}`, false)?.keys() ?? []));
+				else
+					for (const channel of submit.fields
+						.getSelectedChannels(`bulk${n}`, false)
+						?.values() ?? []) {
+						ids.push(channel.id);
+						types.set(channel.id, channel.type);
+					}
+			}
+			let notes: (string | undefined)[] = [];
+			if (listKey(list) === listKey(state.list) && roleId === state.roleId) {
+				const { visible, hidden } = readList(guild, list, roleId);
+				const known = new Set([...visible, ...hidden]);
+				const added = new Set(ids.filter((id) => !known.has(id))).size;
+				notes = [
+					ul("panel.lists.bulk.added", { count: added }),
+					saveSelection(guild, state, ids, types, ul, true),
+				];
+			}
+			await submit.update({
+				allowedMentions: NO_MENTIONS,
+				components: renderPanel(guild, ul, state, {
+					warning: notes.filter(Boolean).join("\n") || undefined,
+				}),
 			});
 			return;
 		}
