@@ -14,7 +14,7 @@ Affiche les modes actuels et permet de les changer. Vous pouvez :
 
 `/config mode` et `/config auto` ouvrent le même panneau, avec trois pages, accessibles avec le sélecteur en bas du panneau :
 - 🎯 **Filtres** : limiter l'ajout à certains rôles ou salons (les modes ci-dessus) ;
-- 📋 **Rôles et salons** : modifier toutes les listes (rôles et salons suivis ou ignorés, rôles limités à certains salons), avec pagination automatique par 25 ;
+- 📋 **Rôles et salons** : modifier les listes utilisées par les filtres actifs (rôles et salons suivis ou ignorés, rôles limités à certains salons), avec pagination automatique par 25. Les autres listes restent accessibles avec « Afficher les listes inactives ». Activer un filtre dont la liste est vide ouvre directement cette liste ;
 - ⚡ **Déclenchement** : choisir quand le bot ajoute les membres (voir `/config auto`).
 
 Le panneau explique chaque mode et affiche le comportement actuel. Un avertissement apparaît si un mode est activé sans aucun élément suivi (dans ce cas, personne n'est ajouté).

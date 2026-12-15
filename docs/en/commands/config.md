@@ -14,7 +14,7 @@ Displays the current modes and allows you to change them. You can:
 
 `/config mode` and `/config auto` open the same panel, with three pages, reachable from the selector at the bottom of the panel:
 - 🎯 **Filters**: limit adding to some roles or channels (the modes above);
-- 📋 **Roles & channels**: edit every list (followed or ignored roles and channels, roles limited to some channels), with automatic pagination by 25;
+- 📋 **Roles & channels**: edit the lists used by the active filters (followed or ignored roles and channels, roles limited to some channels), with automatic pagination by 25. The other lists stay reachable with “Show inactive lists”. Enabling a filter whose list is empty opens that list directly;
 - ⚡ **Triggers**: choose when the bot adds members (see `/config auto`).
 
 The panel explains each mode and shows the current behavior. A warning is displayed when a mode is enabled but nothing is followed yet (in that case, nobody is added).

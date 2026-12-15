@@ -109,6 +109,7 @@ export type PanelState = {
 	list: ListRef;
 	listPage: number;
 	roleId?: string;
+	showInactive?: boolean;
 };
 
 const CHANNEL_TYPES = [
@@ -152,6 +153,20 @@ export function defaultList(guildId: string): ListRef {
 	if (config.followOnlyRole) return { kind: "roles", mode: "follow" };
 	if (config.followOnlyChannel) return { kind: "channels", mode: "follow" };
 	return { kind: "roles", mode: "ignore" };
+}
+
+const FILTER_LISTS: Partial<Record<ToggleKey, ListRef>> = {
+	followOnlyChannel: { kind: "channels", mode: "follow" },
+	followOnlyRole: { kind: "roles", mode: "follow" },
+	followOnlyRoleIn: { kind: "roleIn", mode: "follow" },
+};
+
+function followCount(guildId: string, kind: ListKind) {
+	const follow = db.settings.get(guildId, "follow");
+	if (!follow) return 0;
+	if (kind === "roles") return follow.role.length;
+	if (kind === "roleIn") return follow.onlyRoleIn.length;
+	return CHANNEL_KEYS.reduce((n, key) => n + follow[key].length, 0);
 }
 
 function isListUsed(config: Configuration, { mode, kind }: ListRef) {
@@ -297,13 +312,38 @@ function addListsPage(
 	closed: boolean
 ) {
 	const config = getConfig(guild.id);
-	const { list, roleId } = state;
-	const text = (content: string) =>
-		container.addTextDisplayComponents(new Djs.TextDisplayBuilder().setContent(content));
 	const title = (l: ListRef) =>
 		l.kind === "roleIn"
 			? ul(`panel.lists.roleInTitle.${l.mode}`)
 			: ul(`panel.lists.${l.mode}.${l.kind}`);
+	if (!state.showInactive && !isListUsed(config, state.list)) {
+		state.list = defaultList(guild.id);
+		state.listPage = 0;
+		state.roleId = undefined;
+	}
+	const { list, roleId } = state;
+	const inactive = LISTS.filter((l) => !isListUsed(config, l));
+	const shown = state.showInactive ? LISTS : LISTS.filter((l) => isListUsed(config, l));
+	const options: Djs.APISelectMenuOption[] = shown.map((l) => ({
+		default: listKey(l) === listKey(list),
+		description: !state.showInactive
+			? undefined
+			: isListUsed(config, l)
+				? ul("panel.lists.used")
+				: ul("panel.lists.unusedShort"),
+		label: title(l),
+		value: listKey(l),
+	}));
+	if (inactive.length > 0)
+		options.push({
+			emoji: { name: state.showInactive ? "🙈" : "👁️" },
+			label: state.showInactive
+				? ul("panel.lists.hideInactive")
+				: ul("panel.lists.showInactive", { count: inactive.length }),
+			value: state.showInactive ? "inactive:hide" : "inactive:show",
+		});
+	const text = (content: string) =>
+		container.addTextDisplayComponents(new Djs.TextDisplayBuilder().setContent(content));
 
 	container.addActionRowComponents(
 		new Djs.ActionRowBuilder<Djs.StringSelectMenuBuilder>().addComponents(
@@ -311,16 +351,7 @@ function addListsPage(
 				.setCustomId(`${PREFIX}:list`)
 				.setPlaceholder(ul("panel.lists.choose"))
 				.setDisabled(closed)
-				.addOptions(
-					LISTS.map((l) => ({
-						default: listKey(l) === listKey(list),
-						description: isListUsed(config, l)
-							? ul("panel.lists.used")
-							: ul("panel.lists.unusedShort"),
-						label: title(l),
-						value: listKey(l),
-					}))
-				)
+				.addOptions(options)
 		)
 	);
 
@@ -433,12 +464,7 @@ function section(
 function modesSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 	const config = getConfig(guild.id);
 	const client = guild.client;
-	const follow = db.settings.get(guild.id, "follow");
-	const followedChannels =
-		(follow?.channel.length ?? 0) +
-		(follow?.forum.length ?? 0) +
-		(follow?.category.length ?? 0) +
-		(follow?.thread.length ?? 0);
+	const followedChannels = followCount(guild.id, "channels");
 	const roleName = ul("configuration.follow.role.title");
 	const channelName = ul("configuration.follow.thread.title");
 	const roleInName = ul("configuration.roleIn.name");
@@ -460,7 +486,7 @@ function modesSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 				closed || config.followOnlyRoleIn
 			),
 			conflict(config.followOnlyRoleIn, roleInName) ??
-				count(config.followOnlyRole, follow?.role.length ?? 0)
+				count(config.followOnlyRole, followCount(guild.id, "roles"))
 		),
 		section(
 			channelName,
@@ -486,7 +512,7 @@ function modesSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 			conflict(
 				config.followOnlyRole || config.followOnlyChannel,
 				`${roleName} / ${channelName}`
-			) ?? count(config.followOnlyRoleIn, follow?.onlyRoleIn.length ?? 0)
+			) ?? count(config.followOnlyRoleIn, followCount(guild.id, "roleIn"))
 		),
 	];
 }
@@ -511,6 +537,12 @@ function autoSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 			section(ul(title), ul(desc), toggleButton(key, config[key], ul, locked), note)
 		),
 	];
+}
+
+function filterName(ul: Translation, key: ToggleKey) {
+	if (key === "followOnlyRole") return ul("configuration.follow.role.title");
+	if (key === "followOnlyChannel") return ul("configuration.follow.thread.title");
+	return ul("configuration.roleIn.name");
 }
 
 export function renderPanel(
@@ -625,9 +657,13 @@ export async function openPanel(
 		if (i.isStringSelectMenu() && action === "page") {
 			state.page = i.values[0] as PanelPage;
 		} else if (i.isStringSelectMenu() && action === "list") {
-			state.list = parseListKey(i.values[0]) ?? state.list;
-			state.listPage = 0;
-			state.roleId = undefined;
+			const value = i.values[0];
+			if (value.startsWith("inactive:")) state.showInactive = value === "inactive:show";
+			else {
+				state.list = parseListKey(value) ?? state.list;
+				state.listPage = 0;
+				state.roleId = undefined;
+			}
 		} else if (i.isRoleSelectMenu() && action === "roleInRole") {
 			state.roleId = i.values[0];
 			state.listPage = 0;
@@ -646,6 +682,15 @@ export async function openPanel(
 		} else if (i.isButton() && action === "toggle") {
 			const key = arg as ToggleKey;
 			if (TOGGLE_KEYS.includes(key)) warning = toggle(guild, key, ul);
+			// A filter just enabled with an empty list: go fill it
+			const list = FILTER_LISTS[key];
+			if (list && getConfig(guild.id)[key] && followCount(guild.id, list.kind) === 0) {
+				state.page = "lists";
+				state.list = list;
+				state.listPage = 0;
+				state.roleId = undefined;
+				warning = ul("panel.lists.fillNow", { mode: filterName(ul, key) });
+			}
 		}
 		await i.update({
 			allowedMentions: NO_MENTIONS,

@@ -314,6 +314,7 @@
 		"lists": {
 			"channelsPlaceholder": "Select categories, channels, forums or threads",
 			"choose": "Choose the list to edit",
+			"fillNow": "ℹ️ **{{- mode}}** is enabled: add items to this list. While it's empty, nobody is added.",
 			"follow": {
 				"channels": "Followed channels",
 				"channelsDesc": "Only these threads, and the threads of these channels, forums and categories, are updated.",
@@ -322,6 +323,7 @@
 				"rolesDesc": "Only members with one of these roles are added."
 			},
 			"hidden": "{{- count}} item(s) not shown here (archived threads or deleted channels) are kept.",
+			"hideInactive": "Hide inactive lists",
 			"ignore": {
 				"channels": "Ignored channels",
 				"channelsDesc": "These threads, and the threads of these channels, forums and categories, are never updated.",
@@ -342,6 +344,7 @@
 				"ignore": "Roles ignored in some channels"
 			},
 			"rolesPlaceholder": "Select roles",
+			"showInactive": "Show inactive lists ({{- count}})",
 			"unused": "⚪ Not used by the active filters: it will apply if you change the filters.",
 			"unusedShort": "Not used by the active filters",
 			"used": "Used by the active filters"

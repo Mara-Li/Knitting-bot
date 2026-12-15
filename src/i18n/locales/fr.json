@@ -314,6 +314,7 @@
 		"lists": {
 			"channelsPlaceholder": "Choisir des catégories, salons, forums ou fils",
 			"choose": "Choisir la liste à modifier",
+			"fillNow": "ℹ️ **{{- mode}}** est activé : ajoutez des éléments à cette liste. Tant qu'elle est vide, personne n'est ajouté.",
 			"follow": {
 				"channels": "Salons suivis",
 				"channelsDesc": "Seuls ces fils, et les fils de ces salons, forums et catégories, sont mis à jour.",
@@ -322,6 +323,7 @@
 				"rolesDesc": "Seuls les membres ayant l'un de ces rôles sont ajoutés."
 			},
 			"hidden": "{{- count}} élément(s) non affiché(s) ici (fils archivés ou salons supprimés) sont conservés.",
+			"hideInactive": "Masquer les listes inactives",
 			"ignore": {
 				"channels": "Salons ignorés",
 				"channelsDesc": "Ces fils, et les fils de ces salons, forums et catégories, ne sont jamais mis à jour.",
@@ -342,6 +344,7 @@
 				"ignore": "Rôles ignorés dans certains salons"
 			},
 			"rolesPlaceholder": "Choisir des rôles",
+			"showInactive": "Afficher les listes inactives ({{- count}})",
 			"unused": "⚪ Non utilisée par les filtres actifs : elle s'appliquera si vous changez de filtre.",
 			"unusedShort": "Non utilisée par les filtres actifs",
 			"used": "Utilisée par les filtres actifs"
