@@ -13,6 +13,11 @@ import { describeBehavior } from "../utils/behavior";
 export type PanelPage = "modes" | "auto" | "lists";
 
 const PAGES: PanelPage[] = ["modes", "lists", "auto"];
+const PAGE_EMOJI: Record<PanelPage, string> = {
+	auto: "⚡",
+	lists: "📋",
+	modes: "🎯",
+};
 
 type ToggleKey = keyof Pick<
 	Configuration,
@@ -528,7 +533,7 @@ export function renderPanel(
 		.setAccentColor(0x53dcaa)
 		.addTextDisplayComponents(
 			new Djs.TextDisplayBuilder().setContent(
-				`## ${ul("panel.title")} · ${ul(`panel.page.${page}`)}\n${intro}`
+				`## ${ul("panel.title")} · ${PAGE_EMOJI[page]} ${ul(`panel.page.${page}`)}\n${intro}`
 			)
 		)
 		.addSeparatorComponents(separator());
@@ -568,12 +573,21 @@ export function renderPanel(
 				.addOptions(
 					PAGES.map((p) => ({
 						default: p === page,
+						description: ul(`panel.pageDesc.${p}`),
+						emoji: PAGE_EMOJI[p],
 						label: ul(`panel.page.${p}`),
 						value: p,
 					}))
 				)
 		);
-	container.addActionRowComponents(navigation);
+	container
+		.addSeparatorComponents(separator())
+		.addTextDisplayComponents(
+			new Djs.TextDisplayBuilder().setContent(
+				`### ${ul("panel.nav.title")}\n-# ${ul("panel.nav.hint")}`
+			)
+		)
+		.addActionRowComponents(navigation);
 	return [container];
 }
 

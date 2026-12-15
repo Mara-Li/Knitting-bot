@@ -76,12 +76,12 @@
 		"follow": {
 			"role": {
 				"name": "Follow some roles",
-				"title": "Role only"
+				"title": "Only some roles"
 			},
-			"roleIn": "[@role] in [#channel]",
+			"roleIn": "Roles limited to some channels",
 			"thread": {
 				"name": "Follow some channels",
-				"title": "Channel only"
+				"title": "Only some channels"
 			}
 		},
 		"language": {
@@ -181,7 +181,7 @@
 			}
 		},
 		"roleIn": {
-			"name": "Follow [@role] in [#channel]"
+			"name": "Roles limited to some channels"
 		},
 		"show": {
 			"menu": {
@@ -202,8 +202,8 @@
 		"description": "Update only on the followed role/channels",
 		"error": {
 			"conflictTracked": "{{- item}} is already ignored. Remove it from ignored before following it.",
-			"followChannel": "This command only works with the **Channel only** mode. Enable it with {{- mode}}, or use {{- cmd}} to exclude channels instead.",
-			"role": "This command only works with the **Role only** mode. Enable it with {{- mode}}, or use {{- cmd}} to exclude roles instead."
+			"followChannel": "This command only works with the **Only some channels** mode. Enable it with {{- mode}}, or use {{- cmd}} to exclude channels instead.",
+			"role": "This command only works with the **Only some roles** mode. Enable it with {{- mode}}, or use {{- cmd}} to exclude roles instead."
 		},
 		"list": {
 			"description": "Display the followed channels or roles",
@@ -231,9 +231,9 @@
 		"description": "Exclude channel/roles from update.",
 		"error": {
 			"conflictTracked": "{{- item}} is already followed. Remove it from followed before ignoring it.",
-			"followChannel": "The **Channel only** mode is enabled: only followed channels are updated, so there is nothing to ignore. Manage followed channels with {{- cmd}}, or disable the mode with {{- mode}}.",
-			"followRole": "The **Role only** mode is enabled: only followed roles are added, so there is nothing to ignore. Manage followed roles with {{- cmd}}, or disable the mode with {{- mode}}.",
-			"followRoleIn": "The **[@role] in [#channel]** mode is enabled: only roles linked with {{- cmd}} are added. Disable it with {{- mode}} to use this command."
+			"followChannel": "The **Only some channels** mode is enabled: only followed channels are updated, so there is nothing to ignore. Manage followed channels with {{- cmd}}, or disable the mode with {{- mode}}.",
+			"followRole": "The **Only some roles** mode is enabled: only followed roles are added, so there is nothing to ignore. Manage followed roles with {{- cmd}}, or disable the mode with {{- mode}}.",
+			"followRoleIn": "The **Roles limited to some channels** mode is enabled: only roles linked with {{- cmd}} are added. Disable it with {{- mode}} to use this command."
 		},
 		"list": {
 			"description": "List all ignored channels, threads, categories and role",
@@ -342,32 +342,41 @@
 				"ignore": "Roles ignored in some channels"
 			},
 			"rolesPlaceholder": "Select roles",
-			"unused": "⚪ Not used by the current modes: it will apply if you change the modes.",
-			"unusedShort": "Not used by the current modes",
-			"used": "Used by the current modes"
+			"unused": "⚪ Not used by the active filters: it will apply if you change the filters.",
+			"unusedShort": "Not used by the active filters",
+			"used": "Used by the active filters"
 		},
 		"missingAuditLog": "⚠️ Knitting needs the **View Audit Log** permission to follow member role changes.",
 		"modes": {
 			"channel": "Only threads in followed channels are updated. Pick them in the **{{- page}}** page.",
 			"conflict": "Can't be combined with {{- other}}.",
 			"count": "{{- count}} followed",
-			"intro": "Modes decide **who** is added and **in which threads**. With no mode enabled, everyone who can see a thread is added (except what is excluded with {{- ignore}}).",
+			"intro": "Filters decide **who** is added and **in which threads**. With no filter enabled, everyone who can see a thread is added (except what is excluded with {{- ignore}}).",
 			"role": "Only members with a followed role are added. Pick the roles in the **{{- page}}** page.",
 			"roleIn": "Each role is only added in the channels linked to it in the **{{- page}}** page."
 		},
+		"nav": {
+			"hint": "Switch page with the selector below.",
+			"title": "Pages"
+		},
 		"page": {
-			"auto": "Automatic updates",
-			"lists": "Follow & ignore lists",
-			"modes": "Follow modes",
+			"auto": "Triggers",
+			"lists": "Roles & channels",
+			"modes": "Filters",
 			"placeholder": "Choose a page"
+		},
+		"pageDesc": {
+			"auto": "Choose when the bot adds members",
+			"lists": "Choose the followed or ignored roles and channels",
+			"modes": "Limit adding to some roles or channels"
 		},
 		"title": "Knitting configuration"
 	},
 	"roleIn": {
 		"button": "Open the menu",
 		"error": {
-			"need": "This command requires the **[@role] in [#channel]** mode. Enable it with {{- mode}}.",
-			"otherMode": "This command can't be used while **Role only** or **Channel only** is enabled. Disable them with {{- mode}}."
+			"need": "This command requires the **Roles limited to some channels** mode. Enable it with {{- mode}}.",
+			"otherMode": "This command can't be used while **Only some roles** or **Only some channels** is enabled. Disable them with {{- mode}}."
 		},
 		"noLonger": {
 			"any": "The role {{- mention}} is no longer {{- on}} in any channel."

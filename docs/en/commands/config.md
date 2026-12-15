@@ -8,11 +8,14 @@ Displays the current language and allows you to change it.
 ## `/config mode`
 
 Displays the current modes and allows you to change them. You can:
-- Only follow a specific channel[^1]
-- Only follow a specific role.
-- Use the `[@role] for [@channel]` mode, which cannot be used with other modes.
+- **Only some roles**: only members with a followed role are added.
+- **Only some channels**: only threads in followed channels[^1] are updated.
+- **Roles limited to some channels**: each role is only added in the channels linked to it. This mode cannot be used with the others.
 
-`/config mode` and `/config auto` open the same panel, with three pages: **Follow modes**, **Follow & ignore lists** (edit every list: followed or ignored roles and channels, and `[@role] in [#channel]`, with automatic pagination by 25) and **Automatic updates**.
+`/config mode` and `/config auto` open the same panel, with three pages, reachable from the selector at the bottom of the panel:
+- 🎯 **Filters**: limit adding to some roles or channels (the modes above);
+- 📋 **Roles & channels**: edit every list (followed or ignored roles and channels, roles limited to some channels), with automatic pagination by 25;
+- ⚡ **Triggers**: choose when the bot adds members (see `/config auto`).
 
 The panel explains each mode and shows the current behavior. A warning is displayed when a mode is enabled but nothing is followed yet (in that case, nobody is added).
 

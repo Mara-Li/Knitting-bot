@@ -8,11 +8,14 @@ Permet d'afficher la langue actuelle et de la changer.
 ## `/config mode`
 
 Affiche les modes actuels et permet de les changer. Vous pouvez :
-- Suivre uniquement un channel[^1] spécifique.
-- Suivre uniquement un rôle spécifique.
-- `Suivre [@role] pour [@channel]`, mode qui ne peut pas être utilisé avec les autres modes.
+- **Seulement certains rôles** : seuls les membres ayant un rôle suivi sont ajoutés.
+- **Seulement certains salons** : seuls les fils des channels[^1] suivis sont mis à jour.
+- **Rôles limités à certains salons** : chaque rôle n'est ajouté que dans les salons qui lui sont associés. Ce mode ne peut pas être utilisé avec les autres.
 
-`/config mode` et `/config auto` ouvrent le même panneau, avec trois pages : **Modes de suivi**, **Suivis et exclusions** (modification de toutes les listes : rôles et salons suivis ou ignorés, et `[@role] dans [#channel]`, avec pagination automatique par 25) et **Mises à jour automatiques**.
+`/config mode` et `/config auto` ouvrent le même panneau, avec trois pages, accessibles avec le sélecteur en bas du panneau :
+- 🎯 **Filtres** : limiter l'ajout à certains rôles ou salons (les modes ci-dessus) ;
+- 📋 **Rôles et salons** : modifier toutes les listes (rôles et salons suivis ou ignorés, rôles limités à certains salons), avec pagination automatique par 25 ;
+- ⚡ **Déclenchement** : choisir quand le bot ajoute les membres (voir `/config auto`).
 
 Le panneau explique chaque mode et affiche le comportement actuel. Un avertissement apparaît si un mode est activé sans aucun élément suivi (dans ce cas, personne n'est ajouté).
 

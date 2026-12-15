@@ -20,5 +20,5 @@ After sending/editing the message, the bot will modify the message using the con
 
 ## Configuration cleanup
 
-When a role, channel, forum, category or thread is deleted, it is removed from the followed and ignored lists (and from the `[@role] in [#channel]` links).
+When a role, channel, forum, category or thread is deleted, it is removed from the followed and ignored lists (and from the roles limited to some channels).
 Deletions made while the bot is offline are caught up at startup, then once a day. A thread is only removed when Discord confirms it no longer exists: archived threads are kept.

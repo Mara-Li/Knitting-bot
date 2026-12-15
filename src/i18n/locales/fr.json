@@ -76,12 +76,12 @@
 		"follow": {
 			"role": {
 				"name": "Suivre certains rôles",
-				"title": "Rôle uniquement"
+				"title": "Seulement certains rôles"
 			},
-			"roleIn": "[@role] dans [#channel]",
+			"roleIn": "Rôles limités à certains salons",
 			"thread": {
 				"name": "Suivre certains channels",
-				"title": "Channel uniquement"
+				"title": "Seulement certains salons"
 			}
 		},
 		"language": {
@@ -181,7 +181,7 @@
 			}
 		},
 		"roleIn": {
-			"name": "Suivre [@role] dans [#channel]"
+			"name": "Rôles limités à certains salons"
 		},
 		"show": {
 			"menu": {
@@ -202,8 +202,8 @@
 		"description": "Mise à jour uniquement sur les rôles/canaux suivis",
 		"error": {
 			"conflictTracked": "{{- item}} est déjà ignoré. Retirez-le des ignorés avant de le suivre.",
-			"followChannel": "Cette commande ne fonctionne qu'avec le mode **Channel uniquement**. Activez-le avec {{- mode}}, ou utilisez {{- cmd}} pour exclure des salons à la place.",
-			"role": "Cette commande ne fonctionne qu'avec le mode **Rôle uniquement**. Activez-le avec {{- mode}}, ou utilisez {{- cmd}} pour exclure des rôles à la place."
+			"followChannel": "Cette commande ne fonctionne qu'avec le mode **Seulement certains salons**. Activez-le avec {{- mode}}, ou utilisez {{- cmd}} pour exclure des salons à la place.",
+			"role": "Cette commande ne fonctionne qu'avec le mode **Seulement certains rôles**. Activez-le avec {{- mode}}, ou utilisez {{- cmd}} pour exclure des rôles à la place."
 		},
 		"list": {
 			"description": "Affiche les rôles et les channels suivis",
@@ -231,9 +231,9 @@
 		"description": "Exclure des channels ou rôle des mises-à-jours",
 		"error": {
 			"conflictTracked": "{{- item}} est déjà suivi. Retirez-le des suivis avant de l'ignorer.",
-			"followChannel": "Le mode **Channel uniquement** est activé : seuls les salons suivis sont mis à jour, il n'y a donc rien à ignorer. Gérez les salons suivis avec {{- cmd}}, ou désactivez le mode avec {{- mode}}.",
-			"followRole": "Le mode **Rôle uniquement** est activé : seuls les rôles suivis sont ajoutés, il n'y a donc rien à ignorer. Gérez les rôles suivis avec {{- cmd}}, ou désactivez le mode avec {{- mode}}.",
-			"followRoleIn": "Le mode **[@role] dans [#channel]** est activé : seuls les rôles associés avec {{- cmd}} sont ajoutés. Désactivez-le avec {{- mode}} pour utiliser cette commande."
+			"followChannel": "Le mode **Seulement certains salons** est activé : seuls les salons suivis sont mis à jour, il n'y a donc rien à ignorer. Gérez les salons suivis avec {{- cmd}}, ou désactivez le mode avec {{- mode}}.",
+			"followRole": "Le mode **Seulement certains rôles** est activé : seuls les rôles suivis sont ajoutés, il n'y a donc rien à ignorer. Gérez les rôles suivis avec {{- cmd}}, ou désactivez le mode avec {{- mode}}.",
+			"followRoleIn": "Le mode **Rôles limités à certains salons** est activé : seuls les rôles associés avec {{- cmd}} sont ajoutés. Désactivez-le avec {{- mode}} pour utiliser cette commande."
 		},
 		"list": {
 			"description": "Liste de tous les canaux, fils de discussion, catégories et rôles ignorés",
@@ -342,32 +342,41 @@
 				"ignore": "Rôles ignorés dans certains salons"
 			},
 			"rolesPlaceholder": "Choisir des rôles",
-			"unused": "⚪ Non utilisée par les modes actuels : elle s'appliquera si vous changez de mode.",
-			"unusedShort": "Non utilisée par les modes actuels",
-			"used": "Utilisée par les modes actuels"
+			"unused": "⚪ Non utilisée par les filtres actifs : elle s'appliquera si vous changez de filtre.",
+			"unusedShort": "Non utilisée par les filtres actifs",
+			"used": "Utilisée par les filtres actifs"
 		},
 		"missingAuditLog": "⚠️ Knitting a besoin de la permission **Voir les logs du serveur** pour suivre les changements de rôles.",
 		"modes": {
 			"channel": "Seuls les fils des salons suivis sont mis à jour. Choisissez-les dans la page **{{- page}}**.",
 			"conflict": "Incompatible avec {{- other}}.",
 			"count": "{{- count}} suivi(s)",
-			"intro": "Les modes décident **qui** est ajouté et **dans quels fils**. Sans mode activé, toutes les personnes qui peuvent voir un fil y sont ajoutées (sauf ce qui est exclu avec {{- ignore}}).",
+			"intro": "Les filtres décident **qui** est ajouté et **dans quels fils**. Sans filtre activé, toutes les personnes qui peuvent voir un fil y sont ajoutées (sauf ce qui est exclu avec {{- ignore}}).",
 			"role": "Seuls les membres ayant un rôle suivi sont ajoutés. Choisissez les rôles dans la page **{{- page}}**.",
 			"roleIn": "Chaque rôle n'est ajouté que dans les salons qui lui sont associés dans la page **{{- page}}**."
 		},
+		"nav": {
+			"hint": "Changer de page avec le sélecteur ci-dessous.",
+			"title": "Pages"
+		},
 		"page": {
-			"auto": "Mises à jour automatiques",
-			"lists": "Suivis et exclusions",
-			"modes": "Modes de suivi",
+			"auto": "Déclenchement",
+			"lists": "Rôles et salons",
+			"modes": "Filtres",
 			"placeholder": "Choisir une page"
+		},
+		"pageDesc": {
+			"auto": "Choisir quand le bot ajoute les membres",
+			"lists": "Choisir les rôles et salons suivis ou ignorés",
+			"modes": "Limiter l'ajout à certains rôles ou salons"
 		},
 		"title": "Configuration de Knitting"
 	},
 	"roleIn": {
 		"button": "Ouvrir le menu",
 		"error": {
-			"need": "Cette commande nécessite le mode **[@role] dans [#channel]**. Activez-le avec {{- mode}}.",
-			"otherMode": "Cette commande n'est pas utilisable lorsque **Rôle uniquement** ou **Channel uniquement** est activé. Désactivez-les avec {{- mode}}."
+			"need": "Cette commande nécessite le mode **Rôles limités à certains salons**. Activez-le avec {{- mode}}.",
+			"otherMode": "Cette commande n'est pas utilisable lorsque **Seulement certains rôles** ou **Seulement certains salons** est activé. Désactivez-les avec {{- mode}}."
 		},
 		"noLonger": {
 			"any": "Le rôle {{- mention}} n'est plus {{- on}} dans aucun salon."
