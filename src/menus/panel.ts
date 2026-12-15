@@ -86,8 +86,35 @@ function toggle(guild: Djs.Guild, key: ToggleKey, ul: Translation): string | und
 const CHANNEL_KEYS = ["category", "channel", "forum", "thread"] as const;
 type ChannelKey = (typeof CHANNEL_KEYS)[number];
 const MAX_SELECT = 25;
+const MAX_LINES = 15;
 
-function channelKey(type: Djs.ChannelType): ChannelKey | undefined {
+type ListKind = "roles" | "channels" | "roleIn";
+type ListRef = { mode: CommandMode; kind: ListKind };
+const LISTS: ListRef[] = [
+	{ kind: "roles", mode: "follow" },
+	{ kind: "channels", mode: "follow" },
+	{ kind: "roleIn", mode: "follow" },
+	{ kind: "roles", mode: "ignore" },
+	{ kind: "channels", mode: "ignore" },
+	{ kind: "roleIn", mode: "ignore" },
+];
+
+export type PanelState = {
+	page: PanelPage;
+	list: ListRef;
+	listPage: number;
+	roleId?: string;
+};
+
+const CHANNEL_TYPES = [
+	Djs.ChannelType.GuildCategory,
+	Djs.ChannelType.GuildText,
+	Djs.ChannelType.GuildForum,
+	Djs.ChannelType.PublicThread,
+	Djs.ChannelType.PrivateThread,
+];
+
+function channelKey(type: Djs.ChannelType | undefined): ChannelKey | undefined {
 	switch (type) {
 		case Djs.ChannelType.GuildCategory:
 			return "category";
@@ -105,19 +132,56 @@ function opposite(mode: CommandMode): CommandMode {
 	return mode === "follow" ? "ignore" : "follow";
 }
 
-function trackedChannelIds(guildId: string, mode: CommandMode) {
-	return CHANNEL_KEYS.flatMap((key) => db.getMaps(mode, key, guildId));
+function listKey(list: ListRef) {
+	return `${list.mode}:${list.kind}`;
 }
 
-/** Lists edited by the panel: the one actually used by the current modes. */
-function listModes(guildId: string) {
+function parseListKey(value: string): ListRef | undefined {
+	return LISTS.find((l) => listKey(l) === value);
+}
+
+/** List matching the active modes, shown first. */
+export function defaultList(guildId: string): ListRef {
 	const config = getConfig(guildId);
-	return {
-		channels: (config.followOnlyChannel ? "follow" : "ignore") as CommandMode,
-		roles: config.followOnlyRoleIn
-			? undefined
-			: ((config.followOnlyRole ? "follow" : "ignore") as CommandMode),
-	};
+	if (config.followOnlyRoleIn) return { kind: "roleIn", mode: "follow" };
+	if (config.followOnlyRole) return { kind: "roles", mode: "follow" };
+	if (config.followOnlyChannel) return { kind: "channels", mode: "follow" };
+	return { kind: "roles", mode: "ignore" };
+}
+
+function isListUsed(config: Configuration, { mode, kind }: ListRef) {
+	const follow = mode === "follow";
+	if (kind === "roleIn") return follow === config.followOnlyRoleIn;
+	if (kind === "channels") return follow === config.followOnlyChannel;
+	return !config.followOnlyRoleIn && follow === config.followOnlyRole;
+}
+
+/**
+ * Ids of the list being edited. `hidden` are ids the selects can't show
+ * (archived threads, deleted items): they are kept untouched on save.
+ */
+function readList(guild: Djs.Guild, list: ListRef, roleId?: string) {
+	let all: string[] = [];
+	if (list.kind === "roles") all = db.settings.get(guild.id, `${list.mode}.role`) ?? [];
+	else if (list.kind === "channels")
+		all = CHANNEL_KEYS.flatMap((key) => db.getMaps(list.mode, key, guild.id));
+	else if (roleId)
+		all =
+			(db.settings.get(guild.id, `${list.mode}.onlyRoleIn`) ?? []).find(
+				(r) => r.roleId === roleId
+			)?.channelIds ?? [];
+	const known = (id: string) =>
+		list.kind === "roles" ? guild.roles.cache.has(id) : guild.channels.cache.has(id);
+	return { hidden: all.filter((id) => !known(id)), visible: all.filter(known) };
+}
+
+/** Chunks of 25, with an empty last page when there is no room left to add. */
+function paginate(ids: string[]) {
+	const pages: string[][] = [];
+	for (let i = 0; i < ids.length; i += MAX_SELECT)
+		pages.push(ids.slice(i, i + MAX_SELECT));
+	if (ids.length % MAX_SELECT === 0) pages.push([]);
+	return pages;
 }
 
 function movedWarning(ul: Translation, from: CommandMode, items: string[]) {
@@ -125,68 +189,97 @@ function movedWarning(ul: Translation, from: CommandMode, items: string[]) {
 	return ul(`panel.lists.moved.${from}`, { items: items.join(", ") });
 }
 
-function saveRoles(
+/**
+ * Replace the current page of the edited list by the selection and save it.
+ * Items also present in the opposite list are removed from it.
+ */
+function saveSelection(
 	guild: Djs.Guild,
-	mode: CommandMode,
-	values: string[],
+	state: PanelState,
+	selected: string[],
+	types: Map<string, Djs.ChannelType>,
 	ul: Translation
 ) {
-	const ids = values.filter((id) => id !== guild.id);
-	const other = opposite(mode);
-	const otherIds = db.settings.get(guild.id, `${other}.role`) ?? [];
-	const moved = otherIds.filter((id) => ids.includes(id));
-	if (moved.length > 0)
-		db.settings.set(
-			guild.id,
-			otherIds.filter((id) => !moved.includes(id)),
-			`${other}.role`
-		);
-	db.settings.set(guild.id, ids, `${mode}.role`);
-	return movedWarning(ul, other, moved.map(Djs.roleMention));
-}
+	const { list, roleId } = state;
+	const { visible, hidden } = readList(guild, list, roleId);
+	const pages = paginate(visible);
+	const merged = [
+		...pages.slice(0, state.listPage).flat(),
+		...selected,
+		...pages.slice(state.listPage + 1).flat(),
+	].filter((id) => id !== guild.id);
+	const ids = [...new Set(merged)];
+	const other = opposite(list.mode);
 
-function saveChannels(
-	guild: Djs.Guild,
-	mode: CommandMode,
-	selected: Djs.ChannelSelectMenuInteraction["channels"],
-	ul: Translation
-) {
-	const lists: Record<ChannelKey, string[]> = {
-		category: [],
-		channel: [],
-		forum: [],
-		thread: [],
+	if (list.kind === "roles") {
+		const otherIds = db.settings.get(guild.id, `${other}.role`) ?? [];
+		const moved = otherIds.filter((id) => ids.includes(id));
+		if (moved.length > 0)
+			db.settings.set(
+				guild.id,
+				otherIds.filter((id) => !moved.includes(id)),
+				`${other}.role`
+			);
+		db.settings.set(guild.id, [...ids, ...hidden], `${list.mode}.role`);
+		return movedWarning(ul, other, moved.map(Djs.roleMention));
+	}
+
+	if (list.kind === "channels") {
+		const lists: Record<ChannelKey, string[]> = {
+			category: [],
+			channel: [],
+			forum: [],
+			thread: [],
+		};
+		for (const id of ids) {
+			const key = channelKey(types.get(id) ?? guild.channels.cache.get(id)?.type);
+			if (key) lists[key].push(id);
+		}
+		for (const key of CHANNEL_KEYS)
+			for (const id of db.getMaps(list.mode, key, guild.id))
+				if (hidden.includes(id)) lists[key].push(id);
+
+		const moved: string[] = [];
+		for (const key of CHANNEL_KEYS) {
+			const otherIds = db.getMaps(other, key, guild.id);
+			const conflicts = otherIds.filter((id) => ids.includes(id));
+			if (conflicts.length === 0) continue;
+			moved.push(...conflicts);
+			db.setTrackedItem(
+				other,
+				key,
+				guild.id,
+				otherIds.filter((id) => !conflicts.includes(id))
+			);
+		}
+		for (const key of CHANNEL_KEYS)
+			db.setTrackedItem(list.mode, key, guild.id, lists[key]);
+		return movedWarning(ul, other, moved.map(Djs.channelMention));
+	}
+
+	if (!roleId) return;
+	const saveRoleIn = (mode: CommandMode, channelIds: string[]) => {
+		const entries = (db.settings.get(guild.id, `${mode}.onlyRoleIn`) ?? []).filter(
+			(r) => r.roleId !== roleId
+		);
+		if (channelIds.length > 0) entries.push({ channelIds, roleId });
+		db.settings.set(guild.id, entries, `${mode}.onlyRoleIn`);
 	};
-	for (const channel of selected.values()) {
-		const key = channelKey(channel.type);
-		if (key) lists[key].push(channel.id);
-	}
-	// Ids the select couldn't show (archived threads…) are kept as is
-	for (const key of CHANNEL_KEYS)
-		for (const id of db.getMaps(mode, key, guild.id))
-			if (!guild.channels.cache.has(id)) lists[key].push(id);
-
-	const other = opposite(mode);
-	const moved: string[] = [];
-	for (const key of CHANNEL_KEYS) {
-		const otherIds = db.getMaps(other, key, guild.id);
-		const conflicts = otherIds.filter((id) => selected.has(id));
-		if (conflicts.length === 0) continue;
-		moved.push(...conflicts);
-		db.setTrackedItem(
+	const otherChannels =
+		(db.settings.get(guild.id, `${other}.onlyRoleIn`) ?? []).find(
+			(r) => r.roleId === roleId
+		)?.channelIds ?? [];
+	const moved = otherChannels.filter((id) => ids.includes(id));
+	if (moved.length > 0)
+		saveRoleIn(
 			other,
-			key,
-			guild.id,
-			otherIds.filter((id) => !conflicts.includes(id))
+			otherChannels.filter((id) => !moved.includes(id))
 		);
-	}
-	for (const key of CHANNEL_KEYS) db.setTrackedItem(mode, key, guild.id, lists[key]);
+	saveRoleIn(list.mode, [...ids, ...hidden]);
 	return movedWarning(ul, other, moved.map(Djs.channelMention));
 }
 
-const MAX_LINES = 15;
-
-function shortList(mentions: string[], max = 40) {
+function shortList(mentions: string[], max = 10) {
 	const shown = mentions.slice(0, max).join(", ");
 	return mentions.length > max ? `${shown}… (+${mentions.length - max})` : shown;
 }
@@ -195,90 +288,116 @@ function addListsPage(
 	container: Djs.ContainerBuilder,
 	guild: Djs.Guild,
 	ul: Translation,
+	state: PanelState,
 	closed: boolean
 ) {
-	const client = guild.client;
+	const config = getConfig(guild.id);
+	const { list, roleId } = state;
 	const text = (content: string) =>
 		container.addTextDisplayComponents(new Djs.TextDisplayBuilder().setContent(content));
-	const tooMany = (mode: CommandMode, sub: string, mentions: string[]) =>
-		text(
-			`${shortList(mentions)}\n-# ${ul("panel.lists.tooMany", { cmd: commandMention(client, mode, sub) })}`
-		);
-	const modes = listModes(guild.id);
-	// The "specific" lists that apply: followed in role-in mode, ignored otherwise
-	const roleInMode: CommandMode = modes.roles ? "ignore" : "follow";
-	const roleIns = db.settings.get(guild.id, `${roleInMode}.onlyRoleIn`) ?? [];
+	const title = (l: ListRef) =>
+		l.kind === "roleIn"
+			? ul(`panel.lists.roleInTitle.${l.mode}`)
+			: ul(`panel.lists.${l.mode}.${l.kind}`);
 
-	if (!modes.roles) {
-		text(
-			ul("panel.lists.roleIn", {
-				cmd: commandMention(client, "follow", "specific"),
-				name: ul("configuration.roleIn.name"),
-			})
-		);
-	} else {
-		const mode = modes.roles;
-		const ids = db.settings.get(guild.id, `${mode}.role`) ?? [];
-		text(
-			`**${ul(`panel.lists.${mode}.roles`)}**\n${ul(`panel.lists.${mode}.rolesDesc`)}`
-		);
-		if (ids.length > MAX_SELECT) tooMany(mode, "role", ids.map(Djs.roleMention));
-		else
-			container.addActionRowComponents(
-				new Djs.ActionRowBuilder<Djs.RoleSelectMenuBuilder>().addComponents(
-					new Djs.RoleSelectMenuBuilder()
-						.setCustomId(`${PREFIX}:roles:${mode}`)
-						.setPlaceholder(ul("panel.lists.rolesPlaceholder"))
-						.setMinValues(0)
-						.setMaxValues(MAX_SELECT)
-						.setDefaultRoles(ids.filter((id) => guild.roles.cache.has(id)))
-						.setDisabled(closed)
+	container.addActionRowComponents(
+		new Djs.ActionRowBuilder<Djs.StringSelectMenuBuilder>().addComponents(
+			new Djs.StringSelectMenuBuilder()
+				.setCustomId(`${PREFIX}:list`)
+				.setPlaceholder(ul("panel.lists.choose"))
+				.setDisabled(closed)
+				.addOptions(
+					LISTS.map((l) => ({
+						default: listKey(l) === listKey(list),
+						description: isListUsed(config, l)
+							? ul("panel.lists.used")
+							: ul("panel.lists.unusedShort"),
+						label: title(l),
+						value: listKey(l),
+					}))
 				)
-			);
-	}
-
-	const mode = modes.channels;
-	const ids = trackedChannelIds(guild.id, mode);
-	const visible = ids.filter((id) => guild.channels.cache.has(id));
-	text(
-		`**${ul(`panel.lists.${mode}.channels`)}**\n${ul(`panel.lists.${mode}.channelsDesc`)}`
+		)
 	);
-	if (visible.length > MAX_SELECT)
-		tooMany(mode, "channel", visible.map(Djs.channelMention));
-	else
-		container.addActionRowComponents(
-			new Djs.ActionRowBuilder<Djs.ChannelSelectMenuBuilder>().addComponents(
-				new Djs.ChannelSelectMenuBuilder()
-					.setCustomId(`${PREFIX}:channels:${mode}`)
-					.setPlaceholder(ul("panel.lists.channelsPlaceholder"))
-					.setChannelTypes(
-						Djs.ChannelType.GuildCategory,
-						Djs.ChannelType.GuildText,
-						Djs.ChannelType.GuildForum,
-						Djs.ChannelType.PublicThread,
-						Djs.ChannelType.PrivateThread
-					)
-					.setMinValues(0)
-					.setMaxValues(MAX_SELECT)
-					.setDefaultChannels(visible)
-					.setDisabled(closed)
-			)
-		);
-	const hidden = ids.length - visible.length;
-	if (hidden > 0) text(`-# ${ul("panel.lists.hidden", { count: hidden })}`);
 
-	if (roleIns.length > 0 || roleInMode === "follow") {
-		const lines = roleIns
+	const desc =
+		list.kind === "roleIn"
+			? ul(`panel.lists.${list.mode}.roleInDesc`)
+			: ul(`panel.lists.${list.mode}.${list.kind}Desc`);
+	const unused = isListUsed(config, list) ? "" : `\n-# ${ul("panel.lists.unused")}`;
+	text(`${desc}${unused}`);
+
+	if (list.kind === "roleIn") {
+		const entries = db.settings.get(guild.id, `${list.mode}.onlyRoleIn`) ?? [];
+		const lines = entries
 			.slice(0, MAX_LINES)
 			.map(
 				(r) =>
-					`- ${Djs.roleMention(r.roleId)} → ${shortList(r.channelIds.map(Djs.channelMention), 10)}`
+					`- ${Djs.roleMention(r.roleId)} → ${shortList(r.channelIds.map(Djs.channelMention))}`
 			);
-		if (roleIns.length > MAX_LINES) lines.push(`- … (+${roleIns.length - MAX_LINES})`);
-		text(
-			`**${ul(`panel.lists.roleInTitle.${roleInMode}`)}**\n${lines.join("\n") || ul("common.none")}\n-# ${ul("panel.lists.roleInHint", { cmd: commandMention(client, roleInMode, "specific") })}`
+		if (entries.length > MAX_LINES) lines.push(`- … (+${entries.length - MAX_LINES})`);
+		text(lines.join("\n") || `-# ${ul("panel.lists.roleInEmpty")}`);
+		container.addActionRowComponents(
+			new Djs.ActionRowBuilder<Djs.RoleSelectMenuBuilder>().addComponents(
+				new Djs.RoleSelectMenuBuilder()
+					.setCustomId(`${PREFIX}:roleInRole`)
+					.setPlaceholder(ul("panel.lists.roleInPick"))
+					.setMinValues(0)
+					.setMaxValues(1)
+					.setDefaultRoles(roleId ? [roleId] : [])
+					.setDisabled(closed)
+			)
 		);
+		if (!roleId) return;
 	}
+
+	const { visible, hidden } = readList(guild, list, roleId);
+	const pages = paginate(visible);
+	const page = Math.min(state.listPage, pages.length - 1);
+	state.listPage = page;
+	const itemsId = `${PREFIX}:items:${listKey(list)}:${page}`;
+	const placeholder =
+		list.kind === "roles"
+			? ul("panel.lists.rolesPlaceholder")
+			: ul("panel.lists.channelsPlaceholder");
+	const select =
+		list.kind === "roles"
+			? new Djs.RoleSelectMenuBuilder().setDefaultRoles(pages[page])
+			: new Djs.ChannelSelectMenuBuilder()
+					.setChannelTypes(...CHANNEL_TYPES)
+					.setDefaultChannels(pages[page]);
+	select
+		.setCustomId(itemsId)
+		.setPlaceholder(placeholder)
+		.setMinValues(0)
+		.setMaxValues(MAX_SELECT)
+		.setDisabled(closed);
+	container.addActionRowComponents(
+		new Djs.ActionRowBuilder<
+			Djs.RoleSelectMenuBuilder | Djs.ChannelSelectMenuBuilder
+		>().addComponents(select)
+	);
+
+	if (pages.length > 1)
+		container.addActionRowComponents(
+			new Djs.ActionRowBuilder<Djs.ButtonBuilder>().addComponents(
+				new Djs.ButtonBuilder()
+					.setCustomId(`${PREFIX}:listPage:prev`)
+					.setStyle(Djs.ButtonStyle.Secondary)
+					.setLabel("◀")
+					.setDisabled(closed || page === 0),
+				new Djs.ButtonBuilder()
+					.setCustomId(`${PREFIX}:listPage:current`)
+					.setStyle(Djs.ButtonStyle.Secondary)
+					.setLabel(ul("panel.lists.page", { page: page + 1, total: pages.length }))
+					.setDisabled(true),
+				new Djs.ButtonBuilder()
+					.setCustomId(`${PREFIX}:listPage:next`)
+					.setStyle(Djs.ButtonStyle.Secondary)
+					.setLabel("▶")
+					.setDisabled(closed || page === pages.length - 1)
+			)
+		);
+	if (hidden.length > 0) text(`-# ${ul("panel.lists.hidden", { count: hidden.length })}`);
 }
 
 function toggleButton(
@@ -318,6 +437,7 @@ function modesSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 	const roleName = ul("configuration.follow.role.title");
 	const channelName = ul("configuration.follow.thread.title");
 	const roleInName = ul("configuration.roleIn.name");
+	const listsPage = ul("panel.page.lists");
 
 	const count = (enabled: boolean, n: number) =>
 		enabled ? ul("panel.modes.count", { count: n }) : undefined;
@@ -327,7 +447,7 @@ function modesSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 	return [
 		section(
 			roleName,
-			ul("panel.modes.role", { cmd: commandMention(client, "follow", "role") }),
+			ul("panel.modes.role", { page: listsPage }),
 			toggleButton(
 				"followOnlyRole",
 				config.followOnlyRole,
@@ -339,7 +459,7 @@ function modesSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 		),
 		section(
 			channelName,
-			ul("panel.modes.channel", { cmd: commandMention(client, "follow", "channel") }),
+			ul("panel.modes.channel", { page: listsPage }),
 			toggleButton(
 				"followOnlyChannel",
 				config.followOnlyChannel,
@@ -351,7 +471,7 @@ function modesSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 		),
 		section(
 			roleInName,
-			ul("panel.modes.roleIn", { cmd: commandMention(client, "follow", "specific") }),
+			ul("panel.modes.roleIn", { page: listsPage }),
 			toggleButton(
 				"followOnlyRoleIn",
 				config.followOnlyRoleIn,
@@ -391,9 +511,10 @@ function autoSections(guild: Djs.Guild, ul: Translation, closed: boolean) {
 export function renderPanel(
 	guild: Djs.Guild,
 	ul: Translation,
-	page: PanelPage,
+	state: PanelState,
 	opts: { warning?: string; closed?: boolean } = {}
 ) {
+	const { page } = state;
 	const closed = opts.closed ?? false;
 	const separator = () =>
 		new Djs.SeparatorBuilder()
@@ -415,7 +536,7 @@ export function renderPanel(
 		container.addSectionComponents(...modesSections(guild, ul, closed));
 	else if (page === "auto")
 		container.addSectionComponents(...autoSections(guild, ul, closed));
-	else addListsPage(container, guild, ul, closed);
+	else addListsPage(container, guild, ul, state, closed);
 
 	if (opts.warning)
 		container.addTextDisplayComponents(
@@ -466,11 +587,15 @@ export async function openPanel(
 	const guild = interaction.guild;
 	if (!guild) return;
 	const ul = getUl(interaction);
-	let page = startPage;
+	const state: PanelState = {
+		list: defaultList(guild.id),
+		listPage: 0,
+		page: startPage,
+	};
 
 	await interaction.reply({
 		allowedMentions: NO_MENTIONS,
-		components: renderPanel(guild, ul, page),
+		components: renderPanel(guild, ul, state),
 		flags: Djs.MessageFlags.IsComponentsV2,
 	});
 	const message = await interaction.fetchReply();
@@ -482,21 +607,35 @@ export async function openPanel(
 
 	collector.on("collect", async (i) => {
 		let warning: string | undefined;
-		const [, action, arg] = i.customId.split(":");
-		const modes = listModes(guild.id);
+		const [, action, arg, kind, listPage] = i.customId.split(":");
 		if (i.isStringSelectMenu() && action === "page") {
-			page = i.values[0] as PanelPage;
-		} else if (i.isRoleSelectMenu() && arg === modes.roles) {
-			warning = saveRoles(guild, modes.roles, i.values, ul);
-		} else if (i.isChannelSelectMenu() && arg === modes.channels) {
-			warning = saveChannels(guild, modes.channels, i.channels, ul);
-		} else if (i.isButton()) {
-			const key = i.customId.split(":")[2] as ToggleKey;
+			state.page = i.values[0] as PanelPage;
+		} else if (i.isStringSelectMenu() && action === "list") {
+			state.list = parseListKey(i.values[0]) ?? state.list;
+			state.listPage = 0;
+			state.roleId = undefined;
+		} else if (i.isRoleSelectMenu() && action === "roleInRole") {
+			state.roleId = i.values[0];
+			state.listPage = 0;
+		} else if (
+			(i.isRoleSelectMenu() || i.isChannelSelectMenu()) &&
+			action === "items" &&
+			`${arg}:${kind}` === listKey(state.list) &&
+			Number(listPage) === state.listPage
+		) {
+			const types = new Map<string, Djs.ChannelType>();
+			if (i.isChannelSelectMenu())
+				for (const channel of i.channels.values()) types.set(channel.id, channel.type);
+			warning = saveSelection(guild, state, i.values, types, ul);
+		} else if (i.isButton() && action === "listPage") {
+			state.listPage += arg === "next" ? 1 : -1;
+		} else if (i.isButton() && action === "toggle") {
+			const key = arg as ToggleKey;
 			if (TOGGLE_KEYS.includes(key)) warning = toggle(guild, key, ul);
 		}
 		await i.update({
 			allowedMentions: NO_MENTIONS,
-			components: renderPanel(guild, ul, page, { warning }),
+			components: renderPanel(guild, ul, state, { warning }),
 		});
 	});
 
@@ -504,7 +643,7 @@ export async function openPanel(
 		await interaction
 			.editReply({
 				allowedMentions: NO_MENTIONS,
-				components: renderPanel(guild, ul, page, { closed: true }),
+				components: renderPanel(guild, ul, state, { closed: true }),
 			})
 			.catch(() => undefined);
 	});

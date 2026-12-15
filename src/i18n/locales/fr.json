@@ -312,9 +312,11 @@
 		"expired": "Panneau fermé. Utilisez {{- cmd}} pour le rouvrir.",
 		"lists": {
 			"channelsPlaceholder": "Choisir des catégories, salons, forums ou fils",
+			"choose": "Choisir la liste à modifier",
 			"follow": {
 				"channels": "Salons suivis",
 				"channelsDesc": "Seuls ces fils, et les fils de ces salons, forums et catégories, sont mis à jour.",
+				"roleInDesc": "Chaque rôle n'est ajouté que dans les salons qui lui sont associés. Choisissez un rôle, puis ses salons.",
 				"roles": "Rôles suivis",
 				"rolesDesc": "Seuls les membres ayant l'un de ces rôles sont ajoutés."
 			},
@@ -322,31 +324,35 @@
 			"ignore": {
 				"channels": "Salons ignorés",
 				"channelsDesc": "Ces fils, et les fils de ces salons, forums et catégories, ne sont jamais mis à jour.",
+				"roleInDesc": "Chaque rôle n'est jamais ajouté dans les salons qui lui sont associés. Choisissez un rôle, puis ses salons.",
 				"roles": "Rôles ignorés",
 				"rolesDesc": "Les membres ayant l'un de ces rôles ne sont jamais ajoutés."
 			},
-			"intro": "Choisissez les rôles et salons utilisés par les modes actuels. Les changements sont enregistrés immédiatement.",
+			"intro": "Choisissez la liste à modifier. Les changements sont enregistrés immédiatement.",
 			"moved": {
 				"follow": "ℹ️ Retiré(s) de la liste des suivis : {{- items}}",
 				"ignore": "ℹ️ Retiré(s) de la liste des ignorés : {{- items}}"
 			},
-			"roleIn": "En mode **{{- name}}**, chaque rôle est associé à ses salons avec {{- cmd}}.",
-			"roleInHint": "Modifier avec {{- cmd}}.",
+			"page": "Page {{- page}}/{{- total}}",
+			"roleInEmpty": "Aucun rôle associé pour l'instant.",
+			"roleInPick": "Choisir un rôle pour modifier ses salons",
 			"roleInTitle": {
 				"follow": "Rôles associés à des salons",
 				"ignore": "Rôles ignorés dans certains salons"
 			},
 			"rolesPlaceholder": "Choisir des rôles",
-			"tooMany": "Plus de 25 éléments : modifiez-les avec {{- cmd}}, qui gère la pagination."
+			"unused": "⚪ Non utilisée par les modes actuels : elle s'appliquera si vous changez de mode.",
+			"unusedShort": "Non utilisée par les modes actuels",
+			"used": "Utilisée par les modes actuels"
 		},
 		"missingAuditLog": "⚠️ Knitting a besoin de la permission **Voir les logs du serveur** pour suivre les changements de rôles.",
 		"modes": {
-			"channel": "Seuls les fils des salons suivis sont mis à jour. Choisissez-les avec {{- cmd}}.",
+			"channel": "Seuls les fils des salons suivis sont mis à jour. Choisissez-les dans la page **{{- page}}**.",
 			"conflict": "Incompatible avec {{- other}}.",
 			"count": "{{- count}} suivi(s)",
 			"intro": "Les modes décident **qui** est ajouté et **dans quels fils**. Sans mode activé, toutes les personnes qui peuvent voir un fil y sont ajoutées (sauf ce qui est exclu avec {{- ignore}}).",
-			"role": "Seuls les membres ayant un rôle suivi sont ajoutés. Choisissez les rôles avec {{- cmd}}.",
-			"roleIn": "Chaque rôle n'est ajouté que dans les salons qui lui sont associés avec {{- cmd}}."
+			"role": "Seuls les membres ayant un rôle suivi sont ajoutés. Choisissez les rôles dans la page **{{- page}}**.",
+			"roleIn": "Chaque rôle n'est ajouté que dans les salons qui lui sont associés dans la page **{{- page}}**."
 		},
 		"page": {
 			"auto": "Mises à jour automatiques",

@@ -312,9 +312,11 @@
 		"expired": "Panel closed. Run {{- cmd}} to open it again.",
 		"lists": {
 			"channelsPlaceholder": "Select categories, channels, forums or threads",
+			"choose": "Choose the list to edit",
 			"follow": {
 				"channels": "Followed channels",
 				"channelsDesc": "Only these threads, and the threads of these channels, forums and categories, are updated.",
+				"roleInDesc": "Each role is only added in the channels linked to it. Choose a role, then its channels.",
 				"roles": "Followed roles",
 				"rolesDesc": "Only members with one of these roles are added."
 			},
@@ -322,31 +324,35 @@
 			"ignore": {
 				"channels": "Ignored channels",
 				"channelsDesc": "These threads, and the threads of these channels, forums and categories, are never updated.",
+				"roleInDesc": "Each role is never added in the channels linked to it. Choose a role, then its channels.",
 				"roles": "Ignored roles",
 				"rolesDesc": "Members with one of these roles are never added."
 			},
-			"intro": "Pick the roles and channels used by the current modes. Changes are saved right away.",
+			"intro": "Choose the list to edit. Changes are saved right away.",
 			"moved": {
 				"follow": "ℹ️ Removed from the followed list: {{- items}}",
 				"ignore": "ℹ️ Removed from the ignored list: {{- items}}"
 			},
-			"roleIn": "In **{{- name}}** mode, each role is linked to its channels with {{- cmd}}.",
-			"roleInHint": "Edit with {{- cmd}}.",
+			"page": "Page {{- page}}/{{- total}}",
+			"roleInEmpty": "No role linked yet.",
+			"roleInPick": "Choose a role to edit its channels",
 			"roleInTitle": {
 				"follow": "Roles linked to channels",
 				"ignore": "Roles ignored in some channels"
 			},
 			"rolesPlaceholder": "Select roles",
-			"tooMany": "More than 25 items: edit them with {{- cmd}}, which supports pagination."
+			"unused": "⚪ Not used by the current modes: it will apply if you change the modes.",
+			"unusedShort": "Not used by the current modes",
+			"used": "Used by the current modes"
 		},
 		"missingAuditLog": "⚠️ Knitting needs the **View Audit Log** permission to follow member role changes.",
 		"modes": {
-			"channel": "Only threads in followed channels are updated. Pick them with {{- cmd}}.",
+			"channel": "Only threads in followed channels are updated. Pick them in the **{{- page}}** page.",
 			"conflict": "Can't be combined with {{- other}}.",
 			"count": "{{- count}} followed",
 			"intro": "Modes decide **who** is added and **in which threads**. With no mode enabled, everyone who can see a thread is added (except what is excluded with {{- ignore}}).",
-			"role": "Only members with a followed role are added. Pick the roles with {{- cmd}}.",
-			"roleIn": "Each role is only added in the channels linked to it with {{- cmd}}."
+			"role": "Only members with a followed role are added. Pick the roles in the **{{- page}}** page.",
+			"roleIn": "Each role is only added in the channels linked to it in the **{{- page}}** page."
 		},
 		"page": {
 			"auto": "Automatic updates",

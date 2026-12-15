@@ -12,7 +12,7 @@ Affiche les modes actuels et permet de les changer. Vous pouvez :
 - Suivre uniquement un rôle spécifique.
 - `Suivre [@role] pour [@channel]`, mode qui ne peut pas être utilisé avec les autres modes.
 
-`/config mode` et `/config auto` ouvrent le même panneau, avec trois pages : **Modes de suivi**, **Suivis et exclusions** (choix direct des rôles et salons, jusqu'à 25 éléments ; au-delà, utilisez `/suivre` ou `/ignore`) et **Mises à jour automatiques**.
+`/config mode` et `/config auto` ouvrent le même panneau, avec trois pages : **Modes de suivi**, **Suivis et exclusions** (modification de toutes les listes : rôles et salons suivis ou ignorés, et `[@role] dans [#channel]`, avec pagination automatique par 25) et **Mises à jour automatiques**.
 
 Le panneau explique chaque mode et affiche le comportement actuel. Un avertissement apparaît si un mode est activé sans aucun élément suivi (dans ce cas, personne n'est ajouté).
 
