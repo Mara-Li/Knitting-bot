@@ -1,6 +1,6 @@
 # Configuration
 
-La commande `/config` ouvre le panneau de configuration de Knitting. Elle n'a pas d'option : tout se règle dans le panneau, et chaque changement est enregistré immédiatement.
+La commande `/config` ouvre le panneau de configuration de Magnette. Elle n'a pas d'option : tout se règle dans le panneau, et chaque changement est enregistré immédiatement.
 
 Le sélecteur **Pages**, en bas du panneau, permet de passer d'une page à l'autre. Chaque page se termine par le **comportement actuel** du bot : **qui** est ajouté, **où** et **quand**. Le panneau se ferme après 10 minutes d'inactivité ; relancez `/config` pour le rouvrir.
 
@@ -54,7 +54,7 @@ Le **mode manuel** désactive tous ces évènements : les fils ne sont alors mis
 
 ## ⚙️ Général
 
-- **Salon de logs** : salon où Knitting indique les membres qu'il ajoute. Videz le sélecteur pour désactiver les logs.
+- **Salon de logs** : salon où Magnette indique les membres qu'il ajoute. Videz le sélecteur pour désactiver les logs.
 - **Langue** : langue des logs et du panneau.
 - **Épingler le message** : épingle le message du bot dans chaque fil (voir ci-dessous).
 - **Message du bot** : le bouton **Modifier** ouvre une fenêtre pour changer le message (*placeholder*) envoyé dans les fils. Laissez-le vide pour revenir au message par défaut `_ _`. Les émojis d'autres serveurs ne sont pas supportés.

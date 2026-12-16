@@ -1,4 +1,4 @@
-# Knitting
+# Magnette
 > [!WARNING]
 > Lorsque vous êtes invité, le bot est en « mode manuel » afin d'éviter toute erreur lors de son ajout à un serveur. 
 > Vous devez activer les événements automatiques à l'aide de la commande `/config` (page **⚡ Déclenchement**).

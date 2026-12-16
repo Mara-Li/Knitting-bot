@@ -17,7 +17,7 @@ jobs:
           port: ${{secrets.PORT}}
           key: ${{ secrets.SSH_KEY }}
           script: |
-            cd Knitting-bot/
+            cd Magnette-bot/
             fnm use lts
             git pull --rebase
             pnpm i

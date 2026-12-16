@@ -49,7 +49,7 @@
 			}
 		},
 		"main": {
-			"description": "Ouvrir le panneau de configuration de Knitting",
+			"description": "Ouvrir le panneau de configuration de Magnette",
 			"name": "config"
 		},
 		"member": {
@@ -102,7 +102,7 @@
 	},
 	"error": {
 		"deletedBotMessage": "Le *placeholder* de <@{{- bot}}> a été supprimé dans {{- thread}}.",
-		"missingPermission": "Knitting n'a pas les permissions pour écrire dans <#{{- thread}}>."
+		"missingPermission": "Magnette n'a pas les permissions pour écrire dans <#{{- thread}}>."
 	},
 	"follow": {
 		"description": "Mise à jour uniquement sur les rôles/canaux suivis",
@@ -118,7 +118,7 @@
 		"desc": "Un petit bot discord écrit en TypeScript qui ajoute / supprime automatiquement des membres dans un fil de discussion, sans leur envoyer de ping !",
 		"documentation": "Documentation",
 		"footer": "Fait avec 💖 par Mara__Li",
-		"readMe": "https://github.com/Mara-Li/Knitting-bot/blob/master/README_FR.md",
+		"readMe": "https://github.com/Mara-Li/Magnette-bot/blob/master/README_FR.md",
 		"stats": {
 			"title": "Statistiques",
 			"value": "- __Serveurs__ : `{{- guilds}}`\n- __Latence__ : `{{- latency}}`\n- __Uptime__ : {{- uptime}}"
@@ -126,8 +126,8 @@
 		"title": "Information"
 	},
 	"logs": {
-		"addedMembersToThread_one": "Knitting a ajouté {{- count}} membre à {{- thread}} :",
-		"addedMembersToThread_other": "Knitting a ajouté {{- count}} membres à {{- thread}} :",
+		"addedMembersToThread_one": "Magnette a ajouté {{- count}} membre à {{- thread}} :",
+		"addedMembersToThread_other": "Magnette a ajouté {{- count}} membres à {{- thread}} :",
 		"channelUpdate": {
 			"category": "Mise-à-jour {{- nb}} fils à travers {{- nbChan}} channels :"
 		},
@@ -141,8 +141,8 @@
 				"roleList": "{{- user}} a été mis à jour avec les rôles : {{- role}}"
 			}
 		},
-		"missingPermissions": "Depuis la version 3.0.2, Knitting nécessite la permission « Voir les logs du serveur » afin de récupérer de manière correcte les données de mise à jour des membres et leurs rôles. Merci de mettre à jour les permissions du Bot afin de bénéficier de cette fonctionnalité.",
-		"owner": "Depuis la version 3.0.2, Knitting nécessite la permission « Voir les logs du serveur » afin de récupérer de manière correcte les données de mise à jour des membres et leurs rôles. Merci de mettre à jour les permissions du bot dans **__{{- guild}}__** afin de bénéficier de cette fonctionnalité.",
+		"missingPermissions": "Depuis la version 3.0.2, Magnette nécessite la permission « Voir les logs du serveur » afin de récupérer de manière correcte les données de mise à jour des membres et leurs rôles. Merci de mettre à jour les permissions du Bot afin de bénéficier de cette fonctionnalité.",
+		"owner": "Depuis la version 3.0.2, Magnette nécessite la permission « Voir les logs du serveur » afin de récupérer de manière correcte les données de mise à jour des membres et leurs rôles. Merci de mettre à jour les permissions du bot dans **__{{- guild}}__** afin de bénéficier de cette fonctionnalité.",
 		"pruned_one": "🧹 {{- count}} rôle ou salon supprimé retiré de la configuration.",
 		"pruned_other": "🧹 {{- count}} rôles ou salons supprimés retirés de la configuration.",
 		"thread": {
@@ -168,7 +168,7 @@
 				"title": "Langue"
 			},
 			"log": {
-				"desc": "Knitting y indique les membres qu'il ajoute.",
+				"desc": "Magnette y indique les membres qu'il ajoute.",
 				"placeholder": "Aucun salon : logs désactivés",
 				"title": "Salon de logs"
 			},
@@ -237,7 +237,7 @@
 			"unusedShort": "Non utilisée par les filtres actifs",
 			"used": "Utilisée par les filtres actifs"
 		},
-		"missingAuditLog": "⚠️ Knitting a besoin de la permission **Voir les logs du serveur** pour suivre les changements de rôles.",
+		"missingAuditLog": "⚠️ Magnette a besoin de la permission **Voir les logs du serveur** pour suivre les changements de rôles.",
 		"modes": {
 			"channel": "Seuls les fils des salons suivis sont mis à jour. Choisissez-les dans la page **{{- page}}**.",
 			"conflict": "Incompatible avec {{- other}}.",
@@ -264,6 +264,6 @@
 			"lists": "Choisir les rôles et salons suivis ou ignorés",
 			"modes": "Limiter l'ajout à certains rôles ou salons"
 		},
-		"title": "Configuration de Knitting"
+		"title": "Configuration de Magnette"
 	}
 }

@@ -49,7 +49,7 @@
 			}
 		},
 		"main": {
-			"description": "Open the Knitting configuration panel",
+			"description": "Open the Magnette configuration panel",
 			"name": "config"
 		},
 		"member": {
@@ -102,7 +102,7 @@
 	},
 	"error": {
 		"deletedBotMessage": "The message *placeholder* from <@{{- bot}}> was deleted in {{- thread}}.",
-		"missingPermission": "Knitting doesn't have the permissions to write in <#{{- thread}}>."
+		"missingPermission": "Magnette doesn't have the permissions to write in <#{{- thread}}>."
 	},
 	"follow": {
 		"description": "Update only on the followed role/channels",
@@ -118,7 +118,7 @@
 		"desc": "A little Discord bot written in TypeScript that automatically add / remove member in thread, without pinging them!",
 		"documentation": "Documentation",
 		"footer": "Made with 💖 by Mara__Li",
-		"readMe": "https://github.com/Mara-Li/Knitting-bot",
+		"readMe": "https://github.com/Mara-Li/Magnette-bot",
 		"stats": {
 			"title": "Statistics",
 			"value": "- __Servers__: `{{- guilds}}`\n- __Latency__: `{{- latency}}`\n- __Uptime__: {{- uptime}}"
@@ -126,8 +126,8 @@
 		"title": "Information"
 	},
 	"logs": {
-		"addedMembersToThread_one": "Knitting has added {{- count}} member to {{- thread}}:",
-		"addedMembersToThread_other": "Knitting has added {{- count}} members to {{- thread}}:",
+		"addedMembersToThread_one": "Magnette has added {{- count}} member to {{- thread}}:",
+		"addedMembersToThread_other": "Magnette has added {{- count}} members to {{- thread}}:",
 		"channelUpdate": {
 			"category": "Updated {{- nb}} threads accross {{- nbChan}} channels:"
 		},
@@ -141,8 +141,8 @@
 				"roleList": "{{- user}} has been updated with roles: {{- role}}"
 			}
 		},
-		"missingPermissions": "Since version 3.0.2, Knitting requires the \"View audit logs\" permission in order to correctly retrieve member update data and roles. Please update Bot permissions to take advantage of this feature.",
-		"owner": "Since version 3.0.2, Knitting requires the \"View server logs\" permission in order to correctly retrieve member update data and roles. Please update bot permissions in **__{- guild}}** to benefit from this feature.",
+		"missingPermissions": "Since version 3.0.2, Magnette requires the \"View audit logs\" permission in order to correctly retrieve member update data and roles. Please update Bot permissions to take advantage of this feature.",
+		"owner": "Since version 3.0.2, Magnette requires the \"View server logs\" permission in order to correctly retrieve member update data and roles. Please update bot permissions in **__{- guild}}** to benefit from this feature.",
 		"pruned_one": "🧹 {{- count}} deleted role or channel removed from the configuration.",
 		"pruned_other": "🧹 {{- count}} deleted roles or channels removed from the configuration.",
 		"thread": {
@@ -168,7 +168,7 @@
 				"title": "Language"
 			},
 			"log": {
-				"desc": "Knitting reports there the members it adds.",
+				"desc": "Magnette reports there the members it adds.",
 				"placeholder": "No channel: logs disabled",
 				"title": "Log channel"
 			},
@@ -237,7 +237,7 @@
 			"unusedShort": "Not used by the active filters",
 			"used": "Used by the active filters"
 		},
-		"missingAuditLog": "⚠️ Knitting needs the **View Audit Log** permission to follow member role changes.",
+		"missingAuditLog": "⚠️ Magnette needs the **View Audit Log** permission to follow member role changes.",
 		"modes": {
 			"channel": "Only threads in followed channels are updated. Pick them in the **{{- page}}** page.",
 			"conflict": "Can't be combined with {{- other}}.",
@@ -264,6 +264,6 @@
 			"lists": "Choose the followed or ignored roles and channels",
 			"modes": "Limit adding to some roles or channels"
 		},
-		"title": "Knitting configuration"
+		"title": "Magnette configuration"
 	}
 }

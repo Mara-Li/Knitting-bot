@@ -2,87 +2,87 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
-## [3.1.7](https://github.com/Mara-Li/Knitting-bot/compare/3.1.6...3.1.7) (2026-06-15)
+## [3.1.7](https://github.com/Mara-Li/Magnette-bot/compare/3.1.6...3.1.7) (2026-06-15)
 
-## [3.1.6](https://github.com/Mara-Li/Knitting-bot/compare/3.1.5...3.1.6) (2026-01-18)
-
-
-### Bug Fixes
-
-* duplicate commands ([cb20a20](https://github.com/Mara-Li/Knitting-bot/commit/cb20a20aeb30e440ef4143103704e716f263f8b6))
-
-## [3.1.5](https://github.com/Mara-Li/Knitting-bot/compare/3.1.4...3.1.5) (2026-01-17)
+## [3.1.6](https://github.com/Mara-Li/Magnette-bot/compare/3.1.5...3.1.6) (2026-01-18)
 
 
 ### Bug Fixes
 
-* translation typo ([f60b9e6](https://github.com/Mara-Li/Knitting-bot/commit/f60b9e684781ce7a7dfaca549c3730822119483a))
+* duplicate commands ([cb20a20](https://github.com/Mara-Li/Magnette-bot/commit/cb20a20aeb30e440ef4143103704e716f263f8b6))
 
-## [3.1.4](https://github.com/Mara-Li/Knitting-bot/compare/3.1.3...3.1.4) (2026-01-14)
-
-
-### Bug Fixes
-
-* should back to emoji after member update ([dc79506](https://github.com/Mara-Li/Knitting-bot/commit/dc7950630744722caaf3753612d64529c9fa2d7d))
-* should check admin ([b041333](https://github.com/Mara-Li/Knitting-bot/commit/b0413335873e5c858945965f45839e24dc52103b))
-
-## [3.1.3](https://github.com/Mara-Li/Knitting-bot/compare/3.1.2...3.1.3) (2026-01-13)
+## [3.1.5](https://github.com/Mara-Li/Magnette-bot/compare/3.1.4...3.1.5) (2026-01-17)
 
 
 ### Bug Fixes
 
-* broken new line ([5863ebc](https://github.com/Mara-Li/Knitting-bot/commit/5863ebce1b46ae2dc5a8793cb8152b538fcbacf5))
-* enhance missing permissions message with owner details ([9176e70](https://github.com/Mara-Li/Knitting-bot/commit/9176e70c40101b59f5e3acd6dd5b749ce157e3ee))
+* translation typo ([f60b9e6](https://github.com/Mara-Li/Magnette-bot/commit/f60b9e684781ce7a7dfaca549c3730822119483a))
 
-## [3.1.2](https://github.com/Mara-Li/Knitting-bot/compare/3.1.1...3.1.2) (2026-01-12)
+## [3.1.4](https://github.com/Mara-Li/Magnette-bot/compare/3.1.3...3.1.4) (2026-01-14)
 
-## [3.1.1](https://github.com/Mara-Li/Knitting-bot/compare/3.1.0...3.1.1) (2026-01-11)
 
-## [3.1.0](https://github.com/Mara-Li/Knitting-bot/compare/3.0.6...3.1.0) (2026-01-11)
+### Bug Fixes
+
+* should back to emoji after member update ([dc79506](https://github.com/Mara-Li/Magnette-bot/commit/dc7950630744722caaf3753612d64529c9fa2d7d))
+* should check admin ([b041333](https://github.com/Mara-Li/Magnette-bot/commit/b0413335873e5c858945965f45839e24dc52103b))
+
+## [3.1.3](https://github.com/Mara-Li/Magnette-bot/compare/3.1.2...3.1.3) (2026-01-13)
+
+
+### Bug Fixes
+
+* broken new line ([5863ebc](https://github.com/Mara-Li/Magnette-bot/commit/5863ebce1b46ae2dc5a8793cb8152b538fcbacf5))
+* enhance missing permissions message with owner details ([9176e70](https://github.com/Mara-Li/Magnette-bot/commit/9176e70c40101b59f5e3acd6dd5b749ce157e3ee))
+
+## [3.1.2](https://github.com/Mara-Li/Magnette-bot/compare/3.1.1...3.1.2) (2026-01-12)
+
+## [3.1.1](https://github.com/Mara-Li/Magnette-bot/compare/3.1.0...3.1.1) (2026-01-11)
+
+## [3.1.0](https://github.com/Mara-Li/Magnette-bot/compare/3.0.6...3.1.0) (2026-01-11)
 
 
 ### Features
 
-* use log to get a better accuracy on what is edited on the user ([17b7402](https://github.com/Mara-Li/Knitting-bot/commit/17b74023d650f339563836f0951c5fdc177315b1))
+* use log to get a better accuracy on what is edited on the user ([17b7402](https://github.com/Mara-Li/Magnette-bot/commit/17b74023d650f339563836f0951c5fdc177315b1))
 
-## [3.0.6](https://github.com/Mara-Li/Knitting-bot/compare/3.0.5...3.0.6) (2026-01-11)
-
-
-### Bug Fixes
-
-* event triggered with partial / on nickname change ([35199c2](https://github.com/Mara-Li/Knitting-bot/commit/35199c270b690976290c1138380b4aded9bfbed2))
-
-## [3.0.5](https://github.com/Mara-Li/Knitting-bot/compare/3.0.4...3.0.5) (2026-01-10)
+## [3.0.6](https://github.com/Mara-Li/Magnette-bot/compare/3.0.5...3.0.6) (2026-01-11)
 
 
 ### Bug Fixes
 
-* on new server, should use correct colors ([77f97be](https://github.com/Mara-Li/Knitting-bot/commit/77f97be600a8c768f25b084e0a0dc3a151ab0ec2))
+* event triggered with partial / on nickname change ([35199c2](https://github.com/Mara-Li/Magnette-bot/commit/35199c270b690976290c1138380b4aded9bfbed2))
 
-## [3.0.4](https://github.com/Mara-Li/Knitting-bot/compare/3.0.3...3.0.4) (2026-01-10)
-
-
-### Bug Fixes
-
-* add pagination state persistence in database ([170b10d](https://github.com/Mara-Li/Knitting-bot/commit/170b10dd9efc332280764b771d2c972d6b623ea6))
-
-## [3.0.3](https://github.com/Mara-Li/Knitting-bot/compare/3.0.2...3.0.3) (2026-01-10)
+## [3.0.5](https://github.com/Mara-Li/Magnette-bot/compare/3.0.4...3.0.5) (2026-01-10)
 
 
 ### Bug Fixes
 
-* emoji ([27f70c5](https://github.com/Mara-Li/Knitting-bot/commit/27f70c50d19aa1e6950eac4fa988a93a6e3bcdd7))
+* on new server, should use correct colors ([77f97be](https://github.com/Mara-Li/Magnette-bot/commit/77f97be600a8c768f25b084e0a0dc3a151ab0ec2))
 
-## [3.0.2](https://github.com/Mara-Li/Knitting-bot/compare/3.0.1...3.0.2) (2026-01-10)
+## [3.0.4](https://github.com/Mara-Li/Magnette-bot/compare/3.0.3...3.0.4) (2026-01-10)
 
 
 ### Bug Fixes
 
-* button doesn't works ([1136562](https://github.com/Mara-Li/Knitting-bot/commit/113656291887330796410e698cf297ef9a6aa188))
+* add pagination state persistence in database ([170b10d](https://github.com/Mara-Li/Magnette-bot/commit/170b10dd9efc332280764b771d2c972d6b623ea6))
 
-## [3.0.1](https://github.com/Mara-Li/Knitting-bot/compare/3.0.0...3.0.1) (2026-01-09)
+## [3.0.3](https://github.com/Mara-Li/Magnette-bot/compare/3.0.2...3.0.3) (2026-01-10)
 
-## [3.0.0](https://github.com/Mara-Li/Knitting-bot/compare/2.4.0...3.0.0) (2026-01-09)
+
+### Bug Fixes
+
+* emoji ([27f70c5](https://github.com/Mara-Li/Magnette-bot/commit/27f70c50d19aa1e6950eac4fa988a93a6e3bcdd7))
+
+## [3.0.2](https://github.com/Mara-Li/Magnette-bot/compare/3.0.1...3.0.2) (2026-01-10)
+
+
+### Bug Fixes
+
+* button doesn't works ([1136562](https://github.com/Mara-Li/Magnette-bot/commit/113656291887330796410e698cf297ef9a6aa188))
+
+## [3.0.1](https://github.com/Mara-Li/Magnette-bot/compare/3.0.0...3.0.1) (2026-01-09)
+
+## [3.0.0](https://github.com/Mara-Li/Magnette-bot/compare/2.4.0...3.0.0) (2026-01-09)
 
 
 ### ⚠ BREAKING CHANGES
@@ -91,64 +91,64 @@ All notable changes to this project will be documented in this file. See [commit
 
 ### Features
 
-* implement multi-channel selection via modal in follow command ([500cd49](https://github.com/Mara-Li/Knitting-bot/commit/500cd497080dd6ea46b626829fe0dfd9eb7b74de))
+* implement multi-channel selection via modal in follow command ([500cd49](https://github.com/Mara-Li/Magnette-bot/commit/500cd497080dd6ea46b626829fe0dfd9eb7b74de))
 
-## [2.4.0](https://github.com/Mara-Li/Knitting-bot/compare/2.3.5...2.4.0) (2026-01-03)
-
-
-### Features
-
-* add include archived option ([83647f0](https://github.com/Mara-Li/Knitting-bot/commit/83647f037ff29adaed51c3b5062b2b973f9f5105))
-* add support for pin ([97ec732](https://github.com/Mara-Li/Knitting-bot/commit/97ec732c6b6d47e7fd05d496a4fce9425339c4de))
-
-
-### Bug Fixes
-
-* import discord_ext ([08df374](https://github.com/Mara-Li/Knitting-bot/commit/08df37435b5d4862e6ec73ee2ef326afece4cb33))
-
-## [2.3.5](https://github.com/Mara-Li/Knitting-bot/compare/2.3.4...2.3.5) (2026-01-02)
-
-
-### Bug Fixes
-
-* the channel was never found as they was a typo error ([2a75c34](https://github.com/Mara-Li/Knitting-bot/commit/2a75c3449725444037ca616a03295dc9f605e033))
-* the config notification should not be ephemerale ([57e43aa](https://github.com/Mara-Li/Knitting-bot/commit/57e43aaf94fea5b7dd799b2e4f5e19cd274cd911))
-
-## [2.3.4](https://github.com/Mara-Li/Knitting-bot/compare/2.3.3...2.3.4) (2025-10-02)
-
-
-### Bug Fixes
-
-* **guildMember:** add updateCache function to refresh guild members and roles ([78081d2](https://github.com/Mara-Li/Knitting-bot/commit/78081d289a29b65ec2cc38d51b8d20c7b00fa16b))
-* use correct type since discord.js update ([745273b](https://github.com/Mara-Li/Knitting-bot/commit/745273b58e332cfddf7a0051f61c1560e747248a))
-
-## [2.3.3](https://github.com/Mara-Li/Knitting-bot/compare/2.3.2...2.3.3) (2025-05-25)
-
-
-### Bug Fixes
-
-* allow more than 90 mentions (2000 char) when adding to threads ([3befb79](https://github.com/Mara-Li/Knitting-bot/commit/3befb79772f376a2d65ece2a7b511691f0ada966))
-
-## [2.3.2](https://github.com/Mara-Li/Knitting-bot/compare/2.3.0...2.3.2) (2025-02-07)
-
-## [2.3.1](https://github.com/Mara-Li/Knitting-bot/compare/2.3.0...2.3.1) (2025-02-07)
-
-## [2.3.0](https://github.com/Mara-Li/Knitting-bot/compare/2.2.0...2.3.0) (2024-11-25)
+## [2.4.0](https://github.com/Mara-Li/Magnette-bot/compare/2.3.5...2.4.0) (2026-01-03)
 
 
 ### Features
 
-* set language based to the user interaction ([9155ca2](https://github.com/Mara-Li/Knitting-bot/commit/9155ca221a660a35326009e4bdd7b5a3c2016690))
-* set language for logs ([c5813fe](https://github.com/Mara-Li/Knitting-bot/commit/c5813fe5e0138b68c8ef238d5f3e77aec2db8d82))
-* use cmdLn instead of manually each lang ([e92ca4f](https://github.com/Mara-Li/Knitting-bot/commit/e92ca4f93c240cf2b7724a54f59b4b6839ed9254))
-* use cmdLn instead of manually each lang ([a3e39ef](https://github.com/Mara-Li/Knitting-bot/commit/a3e39ef8ad9ad7bd75c92490a1385f8e835380cd))
+* add include archived option ([83647f0](https://github.com/Mara-Li/Magnette-bot/commit/83647f037ff29adaed51c3b5062b2b973f9f5105))
+* add support for pin ([97ec732](https://github.com/Mara-Li/Magnette-bot/commit/97ec732c6b6d47e7fd05d496a4fce9425339c4de))
 
 
 ### Bug Fixes
 
-* command value not found ([e83bc9c](https://github.com/Mara-Li/Knitting-bot/commit/e83bc9c24aaec4c171db893a6343775175a1ae31))
-* do not revive old threads (archived), only add user to existing thread ([24d3d8d](https://github.com/Mara-Li/Knitting-bot/commit/24d3d8d38dfd2665d3d68111be51c7982da087ef))
-* remove useless cmd ([07ee896](https://github.com/Mara-Li/Knitting-bot/commit/07ee8961ff40ac692e9a8280c08e859231df4240))
+* import discord_ext ([08df374](https://github.com/Mara-Li/Magnette-bot/commit/08df37435b5d4862e6ec73ee2ef326afece4cb33))
+
+## [2.3.5](https://github.com/Mara-Li/Magnette-bot/compare/2.3.4...2.3.5) (2026-01-02)
+
+
+### Bug Fixes
+
+* the channel was never found as they was a typo error ([2a75c34](https://github.com/Mara-Li/Magnette-bot/commit/2a75c3449725444037ca616a03295dc9f605e033))
+* the config notification should not be ephemerale ([57e43aa](https://github.com/Mara-Li/Magnette-bot/commit/57e43aaf94fea5b7dd799b2e4f5e19cd274cd911))
+
+## [2.3.4](https://github.com/Mara-Li/Magnette-bot/compare/2.3.3...2.3.4) (2025-10-02)
+
+
+### Bug Fixes
+
+* **guildMember:** add updateCache function to refresh guild members and roles ([78081d2](https://github.com/Mara-Li/Magnette-bot/commit/78081d289a29b65ec2cc38d51b8d20c7b00fa16b))
+* use correct type since discord.js update ([745273b](https://github.com/Mara-Li/Magnette-bot/commit/745273b58e332cfddf7a0051f61c1560e747248a))
+
+## [2.3.3](https://github.com/Mara-Li/Magnette-bot/compare/2.3.2...2.3.3) (2025-05-25)
+
+
+### Bug Fixes
+
+* allow more than 90 mentions (2000 char) when adding to threads ([3befb79](https://github.com/Mara-Li/Magnette-bot/commit/3befb79772f376a2d65ece2a7b511691f0ada966))
+
+## [2.3.2](https://github.com/Mara-Li/Magnette-bot/compare/2.3.0...2.3.2) (2025-02-07)
+
+## [2.3.1](https://github.com/Mara-Li/Magnette-bot/compare/2.3.0...2.3.1) (2025-02-07)
+
+## [2.3.0](https://github.com/Mara-Li/Magnette-bot/compare/2.2.0...2.3.0) (2024-11-25)
+
+
+### Features
+
+* set language based to the user interaction ([9155ca2](https://github.com/Mara-Li/Magnette-bot/commit/9155ca221a660a35326009e4bdd7b5a3c2016690))
+* set language for logs ([c5813fe](https://github.com/Mara-Li/Magnette-bot/commit/c5813fe5e0138b68c8ef238d5f3e77aec2db8d82))
+* use cmdLn instead of manually each lang ([e92ca4f](https://github.com/Mara-Li/Magnette-bot/commit/e92ca4f93c240cf2b7724a54f59b4b6839ed9254))
+* use cmdLn instead of manually each lang ([a3e39ef](https://github.com/Mara-Li/Magnette-bot/commit/a3e39ef8ad9ad7bd75c92490a1385f8e835380cd))
+
+
+### Bug Fixes
+
+* command value not found ([e83bc9c](https://github.com/Mara-Li/Magnette-bot/commit/e83bc9c24aaec4c171db893a6343775175a1ae31))
+* do not revive old threads (archived), only add user to existing thread ([24d3d8d](https://github.com/Mara-Li/Magnette-bot/commit/24d3d8d38dfd2665d3d68111be51c7982da087ef))
+* remove useless cmd ([07ee896](https://github.com/Mara-Li/Magnette-bot/commit/07ee8961ff40ac692e9a8280c08e859231df4240))
 
 ## [2.2.0](https://github.com/Lisandra-dev/DiscordThreadMember/compare/2.1.0...2.2.0) (2023-07-14)
 
@@ -167,7 +167,7 @@ All notable changes to this project will be documented in this file. See [commit
 * user not added in thread ([efd0b3f](https://github.com/Lisandra-dev/DiscordThreadMember/commit/efd0b3fdc92ddbbcc29aef5d5a1ccbfc7160d8e1))
 
 <a name="v2.1.0"></a>
-## [v2.1.0](https://github.com/Lisandra-dev/Knitting-bot/compare/2.0.0...v2.1.0) (2023-07-08)
+## [v2.1.0](https://github.com/Lisandra-dev/Magnette-bot/compare/2.0.0...v2.1.0) (2023-07-08)
 
 ### Chore
 
@@ -177,7 +177,7 @@ All notable changes to this project will be documented in this file. See [commit
 ### Feat
 
 * add tslib dependency
-* **info.ts:** add localization for bot information command ([#2](https://github.com/Lisandra-dev/Knitting-bot/issues/2)b5443cc)
+* **info.ts:** add localization for bot information command ([#2](https://github.com/Lisandra-dev/Magnette-bot/issues/2)b5443cc)
 * **maps:** Refactor setting and getting config values
 
 ### Fix
@@ -199,7 +199,7 @@ All notable changes to this project will be documented in this file. See [commit
 
 
 <a name="2.0.0"></a>
-## [2.0.0](https://github.com/Lisandra-dev/Knitting-bot/compare/1.2.4...2.0.0) (2023-07-04)
+## [2.0.0](https://github.com/Lisandra-dev/Magnette-bot/compare/1.2.4...2.0.0) (2023-07-04)
 
 ### Chore
 
@@ -221,7 +221,7 @@ the db must be destroyed, removing ALL change from user
 
 
 <a name="1.2.4"></a>
-## [1.2.4](https://github.com/Lisandra-dev/Knitting-bot/compare/1.2.2...1.2.4) (2023-07-03)
+## [1.2.4](https://github.com/Lisandra-dev/Magnette-bot/compare/1.2.2...1.2.4) (2023-07-03)
 
 ### Chore
 
@@ -250,7 +250,7 @@ the db must be destroyed, removing ALL change from user
 
 
 <a name="1.2.2"></a>
-## [1.2.2](https://github.com/Lisandra-dev/Knitting-bot/compare/1.2.1...1.2.2) (2023-07-02)
+## [1.2.2](https://github.com/Lisandra-dev/Magnette-bot/compare/1.2.1...1.2.2) (2023-07-02)
 
 ### Chore
 
@@ -276,7 +276,7 @@ the db must be destroyed, removing ALL change from user
 
 
 <a name="1.2.1"></a>
-## [1.2.1](https://github.com/Lisandra-dev/Knitting-bot/compare/1.2.0...1.2.1) (2023-07-02)
+## [1.2.1](https://github.com/Lisandra-dev/Magnette-bot/compare/1.2.0...1.2.1) (2023-07-02)
 
 ### Chore
 
@@ -285,7 +285,7 @@ the db must be destroyed, removing ALL change from user
 
 
 <a name="1.2.0"></a>
-## [1.2.0](https://github.com/Lisandra-dev/Knitting-bot/compare/1.1.0...1.2.0) (2023-07-02)
+## [1.2.0](https://github.com/Lisandra-dev/Magnette-bot/compare/1.1.0...1.2.0) (2023-07-02)
 
 ### Chore
 
@@ -334,7 +334,7 @@ the db must be destroyed, removing ALL change from user
 * explain the bot purpose
 * add link to thread watcher
 * add french translation
-* add server links to knitting
+* add server links to magnette
 * don't remove user
 * warning about commands
 * add "onbotjoin" info

@@ -1,6 +1,6 @@
 # Configuration
 
-The `/config` command opens the Knitting configuration panel. It has no option: everything is set in the panel, and every change is saved right away.
+The `/config` command opens the Magnette configuration panel. It has no option: everything is set in the panel, and every change is saved right away.
 
 The **Pages** selector, at the bottom of the panel, switches between pages. Each page ends with the bot's **current behavior**: **who** is added, **where** and **when**. The panel closes after 10 minutes without activity; run `/config` again to reopen it.
 
@@ -54,7 +54,7 @@ Choose when the bot adds members:
 
 ## ⚙️ General
 
-- **Log channel**: channel where Knitting reports the members it adds. Clear the selector to disable logs.
+- **Log channel**: channel where Magnette reports the members it adds. Clear the selector to disable logs.
 - **Language**: language of the logs and of the panel.
 - **Pin the message**: pin the bot message in each thread (see below).
 - **Bot message**: the **Edit** button opens a window to change the message (*placeholder*) sent in threads. Leave it empty to use the default `_ _`. Emojis from other servers are not supported.

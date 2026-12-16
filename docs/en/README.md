@@ -1,4 +1,4 @@
-# Knitting
+# Magnette
 
 > [!WARNING]
 > When invited the bot is in `manual mode`, to prevents errors when the bot is added to a server. 
