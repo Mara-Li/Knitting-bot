@@ -6,6 +6,8 @@ The **Pages** selector, at the bottom of the panel, switches between pages. Each
 
 ## 🎯 Filters
 
+![img.png](../_media/config/filter.png)
+
 Limit adding to some roles or channels:
 - **Only some roles**: only members with a followed role are added.
 - **Only some channels**: only threads in followed channels[^1] are updated.
@@ -16,6 +18,8 @@ With no filter, everyone who can see a thread is added, except ignored roles and
 Enabling a filter whose list is empty opens that list in the **Roles & channels** page: while it's empty, nobody is added.
 
 ## 📋 Roles & channels
+
+![img.png](../_media/config/role_channels.png)
 
 Choose the followed or ignored roles and channels. Only the lists used by the active filters are shown:
 
@@ -44,6 +48,8 @@ For many threads, prefer their category or forum: a single item applies to all t
 
 ## ⚡ Triggers
 
+![img.png](../_media/config/triggers.png)
+
 Choose when the bot adds members:
 - A thread is created.
 - The permissions of a channel, category or forum change.
@@ -53,6 +59,8 @@ Choose when the bot adds members:
 **Manual mode** disables all these events: threads are then only updated with [`/update`](update.md).
 
 ## ⚙️ General
+
+![img.png](../_media/config/general.png)
 
 - **Log channel**: channel where Magnette reports the members it adds. Clear the selector to disable logs.
 - **Language**: language of the logs and of the panel.
@@ -65,7 +73,7 @@ The bot sends a message (`_ _` by default) in the thread, then edits it to add m
 
 In rare cases, the message can't be found even though it exists. Pinning the message makes it easier to find.
 
-> [!warning]
+> [!caution]
 > If the message is found neither in the database nor in the pinned messages, the bot looks for it in the last messages of the thread. If it still isn't found, a new message is sent.
 
 [^1]: Channels include here threads, text channels, forums and categories.

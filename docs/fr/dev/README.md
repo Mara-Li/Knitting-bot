@@ -1,10 +1,10 @@
 # 🤖 Développement
 
 Le bot est créé avec [discord.js](https://discord.js.org/#/). Vous devez avoir [node.js (LTS)](https://nodejs.org/en/) installé sur votre ordinateur.
-Après avoir cloné le référentiel, vous devez installer les dépendances avec:
+Après avoir cloné le référentiel, vous devez installer les dépendances avec :
 
 ```bash
-npm run init
+pnpm run init
 ```
 
 Le script vous demandera vos variables `.env` et le fichier sera automatiquement créé.

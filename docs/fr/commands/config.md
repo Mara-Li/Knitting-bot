@@ -6,6 +6,8 @@ Le sélecteur **Pages**, en bas du panneau, permet de passer d'une page à l'aut
 
 ## 🎯 Filtres
 
+![img.png](../_media/config/filtre.png)
+
 Limiter l'ajout à certains rôles ou salons :
 - **Seulement certains rôles** : seuls les membres ayant un rôle suivi sont ajoutés.
 - **Seulement certains salons** : seuls les fils des salons[^1] suivis sont mis à jour.
@@ -16,7 +18,7 @@ Sans filtre, toutes les personnes qui peuvent voir un fil y sont ajoutées, sauf
 Activer un filtre dont la liste est vide ouvre directement cette liste dans la page **Rôles et salons** : tant qu'elle est vide, personne n'est ajouté.
 
 ## 📋 Rôles et salons
-
+![img.png](../_media/config/role_salon.png)
 Choisir les rôles et salons suivis ou ignorés. Seules les listes utilisées par les filtres actifs sont affichées :
 
 | Liste | Utilisée quand |
@@ -44,6 +46,8 @@ Pour un grand nombre de fils, privilégiez leur catégorie ou leur forum : un se
 
 ## ⚡ Déclenchement
 
+![img.png](../_media/config/declenchement.png)
+
 Choisir quand le bot ajoute les membres :
 - Création d'un fil.
 - Modification des permissions d'un salon, d'une catégorie ou d'un forum.
@@ -53,6 +57,8 @@ Choisir quand le bot ajoute les membres :
 Le **mode manuel** désactive tous ces évènements : les fils ne sont alors mis à jour qu'avec [`/update`](update.md).
 
 ## ⚙️ Général
+
+![img.png](../_media/config/general.png)
 
 - **Salon de logs** : salon où Magnette indique les membres qu'il ajoute. Videz le sélecteur pour désactiver les logs.
 - **Langue** : langue des logs et du panneau.
@@ -65,7 +71,7 @@ Le bot envoie un message (`_ _` par défaut) dans le fil, puis le modifie pour a
 
 Dans de rares cas, le message peut ne pas être retrouvé alors qu'il existe. Épingler le message permet de le retrouver plus facilement.
 
-> [!warning]
+> [!caution]
 > Si le message n'est retrouvé ni dans la base ni dans les messages épinglés, le bot le cherche dans les derniers messages du fil. S'il n'est toujours pas trouvé, un nouveau message est envoyé.
 
 [^1]: Les salons incluent ici les fils, salons textuels, forums et catégories.

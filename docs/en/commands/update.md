@@ -8,5 +8,5 @@ If you want to manually update a thread, you can use the slash commands:
 
 These commands don't appear for user that haven't the `manage thread` permission.
 
-> [!WARNING]  
+> [!caution]  
 > It will re-add all users that leave the thread, even if they left it on purpose.
