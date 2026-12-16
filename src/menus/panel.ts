@@ -151,7 +151,10 @@ function paginate(ids: string[]) {
 
 function movedWarning(ul: Translation, from: CommandMode, items: string[]) {
 	if (items.length === 0) return;
-	return ul(`panel.lists.moved.${from}`, { items: items.join(", ") });
+	return ul(`panel.lists.moved.${from}`, {
+		count: items.length,
+		items: items.join(", "),
+	});
 }
 
 /**
@@ -180,6 +183,17 @@ function saveSelection(
 	).filter((id) => id !== guild.id);
 	const ids = [...new Set(merged)];
 	const other = opposite(list.mode);
+	const known = new Set([...visible, ...hidden]);
+	const added = ids.filter((id) => !known.has(id)).length;
+	const removed = visible.filter((id) => !ids.includes(id)).length;
+	const summary = (moved: string[]) =>
+		[
+			added > 0 || append ? ul("panel.lists.added", { count: added }) : undefined,
+			removed > 0 ? ul("panel.lists.removed", { count: removed }) : undefined,
+			movedWarning(ul, other, moved),
+		]
+			.filter(Boolean)
+			.join("\n") || undefined;
 
 	if (list.kind === "roles") {
 		const otherIds = db.settings.get(guild.id, `${other}.role`) ?? [];
@@ -191,7 +205,7 @@ function saveSelection(
 				`${other}.role`
 			);
 		db.settings.set(guild.id, [...ids, ...hidden], `${list.mode}.role`);
-		return movedWarning(ul, other, moved.map(Djs.roleMention));
+		return summary(moved.map(Djs.roleMention));
 	}
 
 	if (list.kind === "channels") {
@@ -224,7 +238,7 @@ function saveSelection(
 		}
 		for (const key of CHANNEL_KEYS)
 			db.setTrackedItem(list.mode, key, guild.id, lists[key]);
-		return movedWarning(ul, other, moved.map(Djs.channelMention));
+		return summary(moved.map(Djs.channelMention));
 	}
 
 	if (!roleId) return;
@@ -246,7 +260,7 @@ function saveSelection(
 			otherChannels.filter((id) => !moved.includes(id))
 		);
 	saveRoleIn(list.mode, [...ids, ...hidden]);
-	return movedWarning(ul, other, moved.map(Djs.channelMention));
+	return summary(moved.map(Djs.channelMention));
 }
 
 function addListsPage(
@@ -790,21 +804,13 @@ export async function openPanel(
 						types.set(channel.id, channel.type);
 					}
 			}
-			let notes: (string | undefined)[] = [];
-			if (listKey(list) === listKey(state.list) && roleId === state.roleId) {
-				const { visible, hidden } = readList(guild, list, roleId);
-				const known = new Set([...visible, ...hidden]);
-				const added = new Set(ids.filter((id) => !known.has(id))).size;
-				notes = [
-					ul("panel.lists.bulk.added", { count: added }),
-					saveSelection(guild, state, ids, types, ul, true),
-				];
-			}
+			const sameList = listKey(list) === listKey(state.list) && roleId === state.roleId;
+			const warning = sameList
+				? saveSelection(guild, state, ids, types, ul, true)
+				: undefined;
 			await submit.update({
 				allowedMentions: NO_MENTIONS,
-				components: renderPanel(guild, ul, state, {
-					warning: notes.filter(Boolean).join("\n") || undefined,
-				}),
+				components: renderPanel(guild, ul, state, { warning }),
 			});
 			return;
 		}

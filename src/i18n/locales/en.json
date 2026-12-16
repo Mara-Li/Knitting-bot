@@ -16,7 +16,8 @@
 			"description": "Update all threads with adding missing users",
 			"name": "all",
 			"option": "Include archived threads",
-			"success": "Updating success of {{- count}} threads"
+			"success_one": "Successfully updated {{- count}} thread",
+			"success_other": "Successfully updated {{- count}} threads"
 		},
 		"updateSpecificThread": {
 			"description": "Update a specific thread with adding missing users",
@@ -80,7 +81,8 @@
 				"all": "👥 **Who**: everyone who can see the thread",
 				"exceptIgnored": "👥 **Who**: everyone who can see the thread, except ignored roles ({{- count}})",
 				"followed": "👥 **Who**: only members with a followed role ({{- count}})",
-				"roleIn": "👥 **Who**: only roles linked to channels, in those channels ({{- count}} role(s))"
+				"roleIn_one": "👥 **Who**: only roles linked to channels, in those channels ({{- count}} role)",
+				"roleIn_other": "👥 **Who**: only roles linked to channels, in those channels ({{- count}} roles)"
 			}
 		},
 		"newMember": {
@@ -141,7 +143,8 @@
 		},
 		"missingPermissions": "Since version 3.0.2, Knitting requires the \"View audit logs\" permission in order to correctly retrieve member update data and roles. Please update Bot permissions to take advantage of this feature.",
 		"owner": "Since version 3.0.2, Knitting requires the \"View server logs\" permission in order to correctly retrieve member update data and roles. Please update bot permissions in **__{- guild}}** to benefit from this feature.",
-		"pruned": "🧹 {{- count}} deleted role(s) or channel(s) removed from the configuration.",
+		"pruned_one": "🧹 {{- count}} deleted role or channel removed from the configuration.",
+		"pruned_other": "🧹 {{- count}} deleted roles or channels removed from the configuration.",
 		"thread": {
 			"created": "Thread {{- thread}} created!",
 			"join_error": "The bot can't join <#{{- id}}>:\n```\n{{- error}}\n```"
@@ -181,8 +184,9 @@
 			}
 		},
 		"lists": {
+			"added_one": "✅ {{- count}} item added.",
+			"added_other": "✅ {{- count}} items added.",
 			"bulk": {
-				"added": "✅ {{count}} item(s) added.",
 				"button": "Bulk add",
 				"field": "Items {{from}} to {{to}}",
 				"hint": "Up to 25 per field. Items already in the list are skipped.",
@@ -198,7 +202,8 @@
 				"roles": "Followed roles",
 				"rolesDesc": "Only members with one of these roles are added."
 			},
-			"hidden": "{{- count}} item(s) not shown here (archived threads or deleted channels) are kept.",
+			"hidden_one": "{{- count}} item not shown here (archived thread or deleted channel) is kept.",
+			"hidden_other": "{{- count}} items not shown here (archived threads or deleted channels) are kept.",
 			"hideInactive": "Hide inactive lists",
 			"ignore": {
 				"channels": "Ignored channels",
@@ -210,11 +215,16 @@
 			"intro": "Choose the list to edit. Changes are saved right away.",
 			"limit": "25 items max per selection: a new page appears when this one is full. To add more at once, use **Bulk add**.",
 			"moved": {
-				"follow": "ℹ️ Removed from the followed list: {{- items}}",
-				"ignore": "ℹ️ Removed from the ignored list: {{- items}}"
+				"follow_one": "ℹ️ Removed from the followed list: {{- items}}",
+				"follow_other": "ℹ️ Removed from the followed list: {{- items}}",
+				"ignore_one": "ℹ️ Removed from the ignored list: {{- items}}",
+				"ignore_other": "ℹ️ Removed from the ignored list: {{- items}}"
 			},
 			"page": "Page {{- page}}/{{- total}}",
-			"roleInCount": "{{- role}}: {{count}} channel(s)",
+			"removed_one": "🗑️ {{- count}} item removed.",
+			"removed_other": "🗑️ {{- count}} items removed.",
+			"roleInCount_one": "{{- role}}: {{- count}} channel",
+			"roleInCount_other": "{{- role}}: {{- count}} channels",
 			"roleInEmpty": "No role linked yet.",
 			"roleInPick": "Choose a role to edit its channels",
 			"roleInTitle": {
@@ -231,7 +241,8 @@
 		"modes": {
 			"channel": "Only threads in followed channels are updated. Pick them in the **{{- page}}** page.",
 			"conflict": "Can't be combined with {{- other}}.",
-			"count": "{{- count}} followed",
+			"count_one": "{{- count}} followed",
+			"count_other": "{{- count}} followed",
 			"intro": "Filters decide **who** is added and **in which threads**. With no filter enabled, everyone who can see a thread is added (except what is ignored in the **{{- page}}** page).",
 			"role": "Only members with a followed role are added. Pick the roles in the **{{- page}}** page.",
 			"roleIn": "Each role is only added in the channels linked to it in the **{{- page}}** page."

@@ -16,7 +16,8 @@
 			"description": "Met à jour tous les threads du serveur, en ajoutant ou supprimant des utilisateurs",
 			"name": "tout",
 			"option": "Inclure les fils archivés",
-			"success": "Mise à jour effectuée de {{- count}} threads"
+			"success_one": "Mise à jour effectuée de {{- count}} fil",
+			"success_other": "Mise à jour effectuée de {{- count}} fils"
 		},
 		"updateSpecificThread": {
 			"description": "Met à jour un thread spécifique",
@@ -80,7 +81,8 @@
 				"all": "👥 **Qui** : toutes les personnes qui peuvent voir le fil",
 				"exceptIgnored": "👥 **Qui** : toutes les personnes qui peuvent voir le fil, sauf les rôles ignorés ({{- count}})",
 				"followed": "👥 **Qui** : uniquement les membres ayant un rôle suivi ({{- count}})",
-				"roleIn": "👥 **Qui** : uniquement les rôles associés à des salons, dans ces salons ({{- count}} rôle(s))"
+				"roleIn_one": "👥 **Qui** : uniquement les rôles associés à des salons, dans ces salons ({{- count}} rôle)",
+				"roleIn_other": "👥 **Qui** : uniquement les rôles associés à des salons, dans ces salons ({{- count}} rôles)"
 			}
 		},
 		"newMember": {
@@ -141,7 +143,8 @@
 		},
 		"missingPermissions": "Depuis la version 3.0.2, Knitting nécessite la permission « Voir les logs du serveur » afin de récupérer de manière correcte les données de mise à jour des membres et leurs rôles. Merci de mettre à jour les permissions du Bot afin de bénéficier de cette fonctionnalité.",
 		"owner": "Depuis la version 3.0.2, Knitting nécessite la permission « Voir les logs du serveur » afin de récupérer de manière correcte les données de mise à jour des membres et leurs rôles. Merci de mettre à jour les permissions du bot dans **__{{- guild}}__** afin de bénéficier de cette fonctionnalité.",
-		"pruned": "🧹 {{- count}} rôle(s) ou salon(s) supprimé(s) retiré(s) de la configuration.",
+		"pruned_one": "🧹 {{- count}} rôle ou salon supprimé retiré de la configuration.",
+		"pruned_other": "🧹 {{- count}} rôles ou salons supprimés retirés de la configuration.",
 		"thread": {
 			"created": "Le thread {{- thread}} a été créé !",
 			"join_error": "Le bot ne peut pas rejoindre <#{{- id}}> : \n```\n{{- error}}\n```"
@@ -181,8 +184,9 @@
 			}
 		},
 		"lists": {
+			"added_one": "✅ {{- count}} élément ajouté.",
+			"added_other": "✅ {{- count}} éléments ajoutés.",
 			"bulk": {
-				"added": "✅ {{count}} élément(s) ajouté(s).",
 				"button": "Ajouter en masse",
 				"field": "Éléments {{from}} à {{to}}",
 				"hint": "Jusqu'à 25 par champ. Les éléments déjà présents sont ignorés.",
@@ -198,7 +202,8 @@
 				"roles": "Rôles suivis",
 				"rolesDesc": "Seuls les membres ayant l'un de ces rôles sont ajoutés."
 			},
-			"hidden": "{{- count}} élément(s) non affiché(s) ici (fils archivés ou salons supprimés) sont conservés.",
+			"hidden_one": "{{- count}} élément non affiché ici (fil archivé ou salon supprimé) est conservé.",
+			"hidden_other": "{{- count}} éléments non affichés ici (fils archivés ou salons supprimés) sont conservés.",
 			"hideInactive": "Masquer les listes inactives",
 			"ignore": {
 				"channels": "Salons ignorés",
@@ -210,11 +215,16 @@
 			"intro": "Choisissez la liste à modifier. Les changements sont enregistrés immédiatement.",
 			"limit": "25 éléments maximum par sélection : une nouvelle page apparaît quand celle-ci est pleine. Pour en ajouter plus d'un coup, utilisez **Ajouter en masse**.",
 			"moved": {
-				"follow": "ℹ️ Retiré(s) de la liste des suivis : {{- items}}",
-				"ignore": "ℹ️ Retiré(s) de la liste des ignorés : {{- items}}"
+				"follow_one": "ℹ️ Retiré de la liste des suivis : {{- items}}",
+				"follow_other": "ℹ️ Retirés de la liste des suivis : {{- items}}",
+				"ignore_one": "ℹ️ Retiré de la liste des ignorés : {{- items}}",
+				"ignore_other": "ℹ️ Retirés de la liste des ignorés : {{- items}}"
 			},
 			"page": "Page {{- page}}/{{- total}}",
-			"roleInCount": "{{- role}} : {{count}} salon(s)",
+			"removed_one": "🗑️ {{- count}} élément retiré.",
+			"removed_other": "🗑️ {{- count}} éléments retirés.",
+			"roleInCount_one": "{{- role}} : {{- count}} salon",
+			"roleInCount_other": "{{- role}} : {{- count}} salons",
 			"roleInEmpty": "Aucun rôle associé pour l'instant.",
 			"roleInPick": "Choisir un rôle pour modifier ses salons",
 			"roleInTitle": {
@@ -231,7 +241,8 @@
 		"modes": {
 			"channel": "Seuls les fils des salons suivis sont mis à jour. Choisissez-les dans la page **{{- page}}**.",
 			"conflict": "Incompatible avec {{- other}}.",
-			"count": "{{- count}} suivi(s)",
+			"count_one": "{{- count}} suivi",
+			"count_other": "{{- count}} suivis",
 			"intro": "Les filtres décident **qui** est ajouté et **dans quels fils**. Sans filtre activé, toutes les personnes qui peuvent voir un fil y sont ajoutées (sauf ce qui est ignoré dans la page **{{- page}}**).",
 			"role": "Seuls les membres ayant un rôle suivi sont ajoutés. Choisissez les rôles dans la page **{{- page}}**.",
 			"roleIn": "Chaque rôle n'est ajouté que dans les salons qui lui sont associés dans la page **{{- page}}**."

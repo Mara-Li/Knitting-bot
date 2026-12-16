@@ -73,7 +73,7 @@ export default (client: Djs.Client): void => {
 						guildID,
 						client,
 						false,
-						ul("logs.member.updated.addedThreads_other", {
+						ul("logs.member.updated.addedThreads", {
 							count: toAdd.length,
 							threads: formattedToAdd,
 							user: `<@${newMember.user.id}>`,
