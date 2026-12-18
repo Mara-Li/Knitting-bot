@@ -92,34 +92,3 @@ export function isThreadTracked(thread: Djs.ThreadChannel) {
 		return checkThread(thread, "follow");
 	return !checkThread(thread, "ignore");
 }
-
-/**
- * Get all members that have the permission to view the thread
- */
-export function getMemberPermission(
-	members: Djs.Collection<string, Djs.GuildMember>,
-	thread: Djs.ThreadChannel | Djs.TextChannel,
-	allow = true
-) {
-	if (allow) {
-		return members.filter((member) => {
-			const channelToCheck = thread.isThread() ? thread.parent : thread;
-			if (!channelToCheck) return false;
-			const memberPermissions = channelToCheck.permissionsFor(member);
-			return (
-				memberPermissions.has("ViewChannel") &&
-				memberPermissions.has("ReadMessageHistory")
-			);
-		});
-	}
-	if (!allow) {
-		return members.filter((member) => {
-			const memberPermissions = thread.permissionsFor(member);
-			return (
-				!memberPermissions.has("ViewChannel", true) ||
-				!memberPermissions.has("ReadMessageHistory", true)
-			);
-		});
-	}
-	return members;
-}

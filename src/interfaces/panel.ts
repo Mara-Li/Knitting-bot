@@ -76,6 +76,8 @@ export type PanelState = ListTarget & {
 	page: PanelPage;
 	listPage: number;
 	showInactive?: boolean;
+	/** Incremented at each render: a select of an older render is refused */
+	render?: number;
 };
 
 /** Hard limit of a panel, even when used */

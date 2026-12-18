@@ -97,6 +97,8 @@ export async function pruneGuild(guild: Djs.Guild): Promise<number> {
 			dead.add(unknown[i]);
 	});
 
+	// The bot may have left the guild meanwhile: don't recreate its data
+	if (!guild.client.guilds.cache.has(guild.id) || !db.settings.has(guild.id)) return 0;
 	const removed = removeTrackedIds(guild.id, dead);
 	if (removed > 0) {
 		const ul = getTranslation(guild.id, { locale: guild.preferredLocale });

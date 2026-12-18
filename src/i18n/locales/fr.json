@@ -234,6 +234,7 @@
 			},
 			"rolesPlaceholder": "Choisir des rôles",
 			"showInactive": "Afficher les listes inactives ({{- count}})",
+			"stale": "⚠️ La liste a changé depuis cet affichage : rien n'a été enregistré. Refaites votre sélection.",
 			"unused": "⚪ Non utilisée par les filtres actifs : elle s'appliquera si vous changez de filtre.",
 			"unusedShort": "Non utilisée par les filtres actifs",
 			"used": "Utilisée par les filtres actifs"

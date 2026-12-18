@@ -327,7 +327,7 @@ function addListsPage(
 	const page = Math.min(state.listPage, pages.length - 1);
 	state.listPage = page;
 	state.shown = pages[page];
-	const itemsId = `${PANEL_PREFIX}:items:${listKey(list)}:${page}:${roleId ?? ""}`;
+	const itemsId = `${PANEL_PREFIX}:items:${state.render}`;
 	const placeholder =
 		list.kind === "roles"
 			? ul("panel.lists.rolesPlaceholder")
@@ -619,6 +619,7 @@ export function renderPanel(
 	opts: { warning?: string; closed?: boolean } = {}
 ) {
 	const { page } = state;
+	state.render = (state.render ?? 0) + 1;
 	const closed = opts.closed ?? false;
 	const separator = () =>
 		new Djs.SeparatorBuilder()
@@ -739,7 +740,7 @@ export async function openPanel(
 
 	const handlePanelInteraction = async (i: Djs.MessageComponentInteraction) => {
 		let warning: string | undefined;
-		const [, action, arg, kind, listPage, itemsRole] = i.customId.split(":");
+		const [, action, arg] = i.customId.split(":");
 		// Unique per click: a modal opened from another panel or click can't be taken
 		const modalId = `${PANEL_PREFIX}:modal:${i.id}`;
 		const awaitModal = async () => {
@@ -816,17 +817,15 @@ export async function openPanel(
 		} else if (i.isRoleSelectMenu() && action === "roleInRole") {
 			state.roleId = i.values[0];
 			state.listPage = 0;
-		} else if (
-			(i.isRoleSelectMenu() || i.isChannelSelectMenu()) &&
-			action === "items" &&
-			`${arg}:${kind}` === listKey(state.list) &&
-			Number(listPage) === state.listPage &&
-			(itemsRole || undefined) === state.roleId
-		) {
-			const types = new Map<string, Djs.ChannelType>();
-			if (i.isChannelSelectMenu())
-				for (const channel of i.channels.values()) types.set(channel.id, channel.type);
-			warning = saveSelection(guild, state, i.values, types, ul);
+		} else if ((i.isRoleSelectMenu() || i.isChannelSelectMenu()) && action === "items") {
+			// Sent from a render the user didn't see (update not received yet)
+			if (Number(arg) !== state.render) warning = ul("panel.lists.stale");
+			else {
+				const types = new Map<string, Djs.ChannelType>();
+				if (i.isChannelSelectMenu())
+					for (const channel of i.channels.values()) types.set(channel.id, channel.type);
+				warning = saveSelection(guild, state, i.values, types, ul);
+			}
 		} else if (i.isChannelSelectMenu() && action === "log") {
 			db.settings.set(guild.id, i.values[0] ?? false, "configuration.log");
 		} else if (i.isStringSelectMenu() && action === "language") {

@@ -234,6 +234,7 @@
 			},
 			"rolesPlaceholder": "Select roles",
 			"showInactive": "Show inactive lists ({{- count}})",
+			"stale": "⚠️ The list changed since this display: nothing was saved. Make your selection again.",
 			"unused": "⚪ Not used by the active filters: it will apply if you change the filters.",
 			"unusedShort": "Not used by the active filters",
 			"used": "Used by the active filters"
