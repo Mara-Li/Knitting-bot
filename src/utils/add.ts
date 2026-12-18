@@ -40,8 +40,9 @@ function memberFilter(thread: Djs.ThreadChannel) {
 	const allows = threadFilter(thread);
 	return (member: Djs.GuildMember) =>
 		!isUserInThread(thread, member) &&
-		thread.permissionsFor(member).has("ViewChannel", true) &&
-		allows(member.roles.cache.keys());
+		// Settings first: cheaper than the permissions
+		allows(member.roles.cache.keys()) &&
+		thread.permissionsFor(member).has("ViewChannel", true);
 }
 
 /**
