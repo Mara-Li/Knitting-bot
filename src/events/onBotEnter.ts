@@ -1,19 +1,9 @@
 import type { Client } from "discord.js";
-import { registerCommands } from "../commands";
 import db from "../database";
-/**
- * When the bot joins a server, register its commands and initialize its data
- * @param {Client} client - Discord.js Client
- * @returns {void}
- */
 
+/** When the bot joins a server, initialize its data (commands are global) */
 export default (client: Client): void => {
-	client.on("guildCreate", async (guild) => {
-		try {
-			await registerCommands(guild);
-		} catch (error) {
-			console.error(error);
-		}
+	client.on("guildCreate", (guild) => {
 		db.loadDBFirstTime(guild.id);
 	});
 };

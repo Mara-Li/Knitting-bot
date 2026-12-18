@@ -140,11 +140,11 @@ export async function fetchArchived(guild: Guild): Promise<AnyThreadChannel[]> {
 }
 
 /**
- * Clickable mention of a guild command, or plain text if it isn't registered yet.
+ * Clickable mention of a command, or plain text if it isn't registered yet.
  */
 export function commandMention(guild: Guild | null, name: string, sub?: string) {
 	const full = sub ? `${name} ${sub}` : name;
-	const cmd = guild?.commands.cache.find((c) => c.name === name);
+	const cmd = guild?.client.application?.commands.cache.find((c) => c.name === name);
 	return cmd ? `</${full}:${cmd.id}>` : `\`/${full}\``;
 }
 

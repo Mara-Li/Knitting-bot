@@ -1,4 +1,4 @@
-import type { Guild } from "discord.js";
+import type { Client } from "discord.js";
 import configuration from "./config";
 import dev from "./dev.js";
 import info from "./info";
@@ -10,7 +10,9 @@ if (process.env.NODE_ENV !== "production") {
 	ALL_COMMANDS.push(dev);
 }
 
-/** Replace the guild commands with the current ones (no duplicate, never outdated) */
-export async function registerCommands(guild: Guild) {
-	await guild.commands.set(ALL_COMMANDS.map((command) => command.data.toJSON()));
+/** Replace the global commands with the current ones (Discord ignores an unchanged set) */
+export async function registerCommands(client: Client<true>) {
+	await client.application.commands.set(
+		ALL_COMMANDS.map((command) => command.data.toJSON())
+	);
 }
