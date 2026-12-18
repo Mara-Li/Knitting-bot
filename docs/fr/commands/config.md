@@ -2,7 +2,7 @@
 
 La commande `/config` ouvre le panneau de configuration de Magnette. Elle n'a pas d'option : tout se règle dans le panneau, et chaque changement est enregistré immédiatement.
 
-Le sélecteur **Pages**, en bas du panneau, permet de passer d'une page à l'autre. Chaque page se termine par le **comportement actuel** du bot : **qui** est ajouté, **où** et **quand**. Le panneau se ferme après 10 minutes d'inactivité ; relancez `/config` pour le rouvrir.
+Le sélecteur **Pages**, en bas du panneau, permet de passer d'une page à l'autre. Chaque page se termine par le **comportement actuel** du bot : **qui** est ajouté, **où** et **quand**. Le panneau se ferme après 10 minutes d'inactivité, et au plus tard après 15 minutes ; relancez `/config` pour le rouvrir.
 
 ## 🎯 Filtres
 
@@ -24,7 +24,7 @@ Choisir les rôles et salons suivis ou ignorés. Seules les listes utilisées pa
 | Liste | Utilisée quand |
 |---|---|
 | Rôles suivis | **Seulement certains rôles** est activé |
-| Rôles ignorés | **Seulement certains rôles** et **Rôles limités à certains salons** sont désactivés |
+| Rôles ignorés | **Rôles limités à certains salons** est désactivé (ils l'emportent sur les rôles suivis) |
 | Salons suivis | **Seulement certains salons** est activé |
 | Salons ignorés | **Seulement certains salons** est désactivé |
 | Rôles associés à des salons | **Rôles limités à certains salons** est activé |

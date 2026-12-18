@@ -2,7 +2,7 @@
 
 The `/config` command opens the Magnette configuration panel. It has no option: everything is set in the panel, and every change is saved right away.
 
-The **Pages** selector, at the bottom of the panel, switches between pages. Each page ends with the bot's **current behavior**: **who** is added, **where** and **when**. The panel closes after 10 minutes without activity; run `/config` again to reopen it.
+The **Pages** selector, at the bottom of the panel, switches between pages. Each page ends with the bot's **current behavior**: **who** is added, **where** and **when**. The panel closes after 10 minutes without activity, and after 15 minutes at most; run `/config` again to reopen it.
 
 ## 🎯 Filters
 
@@ -26,7 +26,7 @@ Choose the followed or ignored roles and channels. Only the lists used by the ac
 | List | Used when |
 |---|---|
 | Followed roles | **Only some roles** is enabled |
-| Ignored roles | **Only some roles** and **Roles limited to some channels** are disabled |
+| Ignored roles | **Roles limited to some channels** is disabled (they win over followed roles) |
 | Followed channels | **Only some channels** is enabled |
 | Ignored channels | **Only some channels** is disabled |
 | Roles linked to channels | **Roles limited to some channels** is enabled |

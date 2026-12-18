@@ -173,6 +173,7 @@
 				"title": "Log channel"
 			},
 			"message": {
+				"blank": "⚠️ A message made only of spaces can't be sent: the current message is kept.",
 				"desc": "Message sent in threads to add members without mentioning them.",
 				"edit": "Edit",
 				"hint": "Empty to use the default message (_ _). No emojis from other servers.",

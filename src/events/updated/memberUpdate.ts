@@ -1,6 +1,7 @@
 import * as Djs from "discord.js";
 import db from "../../database";
 import { getTranslation } from "../../i18n";
+import type { AddResult } from "../../interfaces";
 import { discordLogs } from "../../utils";
 import { addUserToThread } from "../../utils/add";
 import { runWithConcurrency } from "../../utils/concurrency";
@@ -43,7 +44,7 @@ export default (client: Djs.Client): void => {
 			const guild = newMember.guild;
 			const channels = guild.channels.cache.filter((channel) => channel.isThread());
 
-			const tasks: Array<() => Promise<boolean>> = [];
+			const tasks: Array<() => Promise<AddResult>> = [];
 			const candidates: string[] = [];
 			for (const threadChannel of channels.values()) {
 				if (!isThreadTracked(threadChannel)) continue;
@@ -60,9 +61,10 @@ export default (client: Djs.Client): void => {
 
 			if (tasks.length > 0) {
 				const results = await runWithConcurrency(tasks, 3);
-				const toAdd = candidates.filter(
-					(_, i) => results[i].status === "fulfilled" && results[i].value
-				);
+				const result = (i: number) =>
+					results[i].status === "fulfilled" ? results[i].value : "failed";
+				const toAdd = candidates.filter((_, i) => result(i) === "added");
+				const failed = candidates.some((_, i) => result(i) === "failed");
 				if (toAdd.length > 0) {
 					const formattedToAdd =
 						toAdd.length === 1
@@ -79,7 +81,7 @@ export default (client: Djs.Client): void => {
 							user: `<@${newMember.user.id}>`,
 						})
 					);
-				} else {
+				} else if (failed) {
 					await discordLogs(
 						guildID,
 						client,

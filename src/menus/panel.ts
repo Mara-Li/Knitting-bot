@@ -9,21 +9,27 @@ import {
 	type ChannelKey,
 	type CommandMode,
 	type Configuration,
+	DEFAULT_IGNORE_FOLLOW,
 	DEFAULT_MESSAGE,
 	FILTER_LISTS,
+	type IgnoreFollow,
 	LANGUAGES,
 	LISTS,
 	type ListKind,
 	type ListRef,
+	type ListTarget,
 	LOG_CHANNEL_TYPES,
 	MAX_LINES,
 	MAX_SELECT,
+	MESSAGE_PREVIEW,
 	NO_MENTIONS,
 	PAGE_EMOJI,
 	PAGES,
+	PANEL_LIFETIME,
 	PANEL_PREFIX,
 	type PanelPage,
 	type PanelState,
+	type ServerData,
 	TIMEOUT,
 	TOGGLE_KEYS,
 	type ToggleKey,
@@ -58,6 +64,8 @@ function toggle(guild: Djs.Guild, key: ToggleKey, ul: Translation): string | und
 			);
 		return !manual && !canAudit ? ul("panel.missingAuditLog") : undefined;
 	}
+	if (config.manualMode && (AUTO_KEYS as readonly ToggleKey[]).includes(key))
+		return ul("panel.auto.locked");
 	const roleInConflict =
 		(key === "followOnlyRoleIn" && (config.followOnlyRole || config.followOnlyChannel)) ||
 		(key !== "followOnlyRoleIn" &&
@@ -118,7 +126,20 @@ function isListUsed(config: Configuration, { mode, kind }: ListRef) {
 	const follow = mode === "follow";
 	if (kind === "roleIn") return follow === config.followOnlyRoleIn;
 	if (kind === "channels") return follow === config.followOnlyChannel;
-	return !config.followOnlyRoleIn && follow === config.followOnlyRole;
+	// Ignored roles are checked before followed roles
+	return !config.followOnlyRoleIn && (!follow || config.followOnlyRole);
+}
+
+function listIds(lists: IgnoreFollow, kind: ListKind, roleId?: string): string[] {
+	if (kind === "roles") return lists.role ?? [];
+	if (kind === "channels") return CHANNEL_KEYS.flatMap((key) => lists[key] ?? []);
+	if (!roleId) return [];
+	return (lists.onlyRoleIn ?? []).find((r) => r.roleId === roleId)?.channelIds ?? [];
+}
+
+function setRoleIn(lists: IgnoreFollow, roleId: string, channelIds: string[]) {
+	lists.onlyRoleIn = (lists.onlyRoleIn ?? []).filter((r) => r.roleId !== roleId);
+	if (channelIds.length > 0) lists.onlyRoleIn.push({ channelIds, roleId });
 }
 
 /**
@@ -126,15 +147,8 @@ function isListUsed(config: Configuration, { mode, kind }: ListRef) {
  * (archived threads, deleted items): they are kept untouched on save.
  */
 function readList(guild: Djs.Guild, list: ListRef, roleId?: string) {
-	let all: string[] = [];
-	if (list.kind === "roles") all = db.settings.get(guild.id, `${list.mode}.role`) ?? [];
-	else if (list.kind === "channels")
-		all = CHANNEL_KEYS.flatMap((key) => db.getMaps(list.mode, key, guild.id));
-	else if (roleId)
-		all =
-			(db.settings.get(guild.id, `${list.mode}.onlyRoleIn`) ?? []).find(
-				(r) => r.roleId === roleId
-			)?.channelIds ?? [];
+	const lists = db.settings.get(guild.id, list.mode) ?? db.defaultValues[list.mode];
+	const all = listIds(lists, list.kind, roleId);
 	const known = (id: string) =>
 		list.kind === "roles" ? guild.roles.cache.has(id) : guild.channels.cache.has(id);
 	return { hidden: all.filter((id) => !known(id)), visible: all.filter(known) };
@@ -158,109 +172,72 @@ function movedWarning(ul: Translation, from: CommandMode, items: string[]) {
 }
 
 /**
- * Replace the current page of the edited list by the selection (or append it) and save it.
- * Items also present in the opposite list are removed from it.
+ * Save a selection in a list: ids `shown` but no longer selected are removed, new ones added
+ * (`shown` is empty when appending). Items also present in the opposite list are moved.
+ * Both lists are written at once.
  */
 function saveSelection(
 	guild: Djs.Guild,
-	state: PanelState,
+	{ list, roleId, shown = [] }: ListTarget,
 	selected: string[],
 	types: Map<string, Djs.ChannelType>,
 	ul: Translation,
 	append = false
 ) {
-	const { list, roleId } = state;
-	const { visible, hidden } = readList(guild, list, roleId);
-	const pages = paginate(visible);
-	const merged = (
-		append
-			? [...visible, ...selected]
-			: [
-					...pages.slice(0, state.listPage).flat(),
-					...selected,
-					...pages.slice(state.listPage + 1).flat(),
-				]
-	).filter((id) => id !== guild.id);
-	const ids = [...new Set(merged)];
+	if (list.kind === "roleIn" && !roleId) return;
+	const data = db.settings.get(guild.id) as ServerData;
 	const other = opposite(list.mode);
-	const known = new Set([...visible, ...hidden]);
-	const added = ids.filter((id) => !known.has(id)).length;
-	const removed = visible.filter((id) => !ids.includes(id)).length;
-	const summary = (moved: string[]) =>
+	// Older guilds may miss some keys
+	for (const mode of ["follow", "ignore"] as const)
+		data[mode] = { ...DEFAULT_IGNORE_FOLLOW, ...data[mode] };
+	const target = data[list.mode];
+	const before = listIds(target, list.kind, roleId);
+	const unselected = new Set(append ? [] : shown.filter((id) => !selected.includes(id)));
+	const ids = [
+		...new Set([...before.filter((id) => !unselected.has(id)), ...selected]),
+	].filter((id) => id !== guild.id);
+	const added = ids.filter((id) => !before.includes(id)).length;
+	const removed = before.length - (ids.length - added);
+	const moved = listIds(data[other], list.kind, roleId).filter((id) => ids.includes(id));
+
+	if (list.kind === "roles") {
+		target.role = ids;
+		data[other].role = data[other].role.filter((id) => !moved.includes(id));
+	} else if (list.kind === "channels") {
+		const previous = new Map(
+			CHANNEL_KEYS.flatMap((key) => target[key].map((id) => [id, key] as const))
+		);
+		for (const key of CHANNEL_KEYS) {
+			target[key] = [];
+			data[other][key] = data[other][key].filter((id) => !moved.includes(id));
+		}
+		for (const id of ids) {
+			const key =
+				channelKey(types.get(id) ?? guild.channels.cache.get(id)?.type) ??
+				previous.get(id);
+			if (key) target[key].push(id);
+		}
+	} else if (roleId) {
+		setRoleIn(target, roleId, ids);
+		if (moved.length > 0)
+			setRoleIn(
+				data[other],
+				roleId,
+				listIds(data[other], "roleIn", roleId).filter((id) => !moved.includes(id))
+			);
+	}
+	db.settings.set(guild.id, data);
+
+	const mention = list.kind === "roles" ? Djs.roleMention : Djs.channelMention;
+	return (
 		[
 			added > 0 || append ? ul("panel.lists.added", { count: added }) : undefined,
 			removed > 0 ? ul("panel.lists.removed", { count: removed }) : undefined,
-			movedWarning(ul, other, moved),
+			movedWarning(ul, other, moved.map(mention)),
 		]
 			.filter(Boolean)
-			.join("\n") || undefined;
-
-	if (list.kind === "roles") {
-		const otherIds = db.settings.get(guild.id, `${other}.role`) ?? [];
-		const moved = otherIds.filter((id) => ids.includes(id));
-		if (moved.length > 0)
-			db.settings.set(
-				guild.id,
-				otherIds.filter((id) => !moved.includes(id)),
-				`${other}.role`
-			);
-		db.settings.set(guild.id, [...ids, ...hidden], `${list.mode}.role`);
-		return summary(moved.map(Djs.roleMention));
-	}
-
-	if (list.kind === "channels") {
-		const lists: Record<ChannelKey, string[]> = {
-			category: [],
-			channel: [],
-			forum: [],
-			thread: [],
-		};
-		for (const id of ids) {
-			const key = channelKey(types.get(id) ?? guild.channels.cache.get(id)?.type);
-			if (key) lists[key].push(id);
-		}
-		for (const key of CHANNEL_KEYS)
-			for (const id of db.getMaps(list.mode, key, guild.id))
-				if (hidden.includes(id)) lists[key].push(id);
-
-		const moved: string[] = [];
-		for (const key of CHANNEL_KEYS) {
-			const otherIds = db.getMaps(other, key, guild.id);
-			const conflicts = otherIds.filter((id) => ids.includes(id));
-			if (conflicts.length === 0) continue;
-			moved.push(...conflicts);
-			db.setTrackedItem(
-				other,
-				key,
-				guild.id,
-				otherIds.filter((id) => !conflicts.includes(id))
-			);
-		}
-		for (const key of CHANNEL_KEYS)
-			db.setTrackedItem(list.mode, key, guild.id, lists[key]);
-		return summary(moved.map(Djs.channelMention));
-	}
-
-	if (!roleId) return;
-	const saveRoleIn = (mode: CommandMode, channelIds: string[]) => {
-		const entries = (db.settings.get(guild.id, `${mode}.onlyRoleIn`) ?? []).filter(
-			(r) => r.roleId !== roleId
-		);
-		if (channelIds.length > 0) entries.push({ channelIds, roleId });
-		db.settings.set(guild.id, entries, `${mode}.onlyRoleIn`);
-	};
-	const otherChannels =
-		(db.settings.get(guild.id, `${other}.onlyRoleIn`) ?? []).find(
-			(r) => r.roleId === roleId
-		)?.channelIds ?? [];
-	const moved = otherChannels.filter((id) => ids.includes(id));
-	if (moved.length > 0)
-		saveRoleIn(
-			other,
-			otherChannels.filter((id) => !moved.includes(id))
-		);
-	saveRoleIn(list.mode, [...ids, ...hidden]);
-	return summary(moved.map(Djs.channelMention));
+			.join("\n") || undefined
+	);
 }
 
 function addListsPage(
@@ -349,7 +326,8 @@ function addListsPage(
 	const pages = paginate(visible);
 	const page = Math.min(state.listPage, pages.length - 1);
 	state.listPage = page;
-	const itemsId = `${PANEL_PREFIX}:items:${listKey(list)}:${page}`;
+	state.shown = pages[page];
+	const itemsId = `${PANEL_PREFIX}:items:${listKey(list)}:${page}:${roleId ?? ""}`;
 	const placeholder =
 		list.kind === "roles"
 			? ul("panel.lists.rolesPlaceholder")
@@ -549,7 +527,7 @@ function addGeneralPage(
 		)
 	);
 
-	const message = config.messageToSend || DEFAULT_MESSAGE;
+	const message = truncate(config.messageToSend || DEFAULT_MESSAGE, MESSAGE_PREVIEW);
 	container.addSectionComponents(
 		section(
 			ul("panel.general.pin.title"),
@@ -572,9 +550,13 @@ function addGeneralPage(
 	);
 }
 
-function bulkModal(list: ListRef, ul: Translation) {
+function truncate(text: string, max: number) {
+	return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
+function bulkModal(list: ListRef, ul: Translation, customId: string) {
 	const modal = new Djs.ModalBuilder()
-		.setCustomId(`${PANEL_PREFIX}:bulkModal`)
+		.setCustomId(customId)
 		.setTitle(ul("panel.lists.bulk.title"));
 	for (let n = 0; n < BULK_FIELDS; n++) {
 		const label = new Djs.LabelBuilder().setLabel(
@@ -604,7 +586,7 @@ function bulkModal(list: ListRef, ul: Translation) {
 	return modal;
 }
 
-function messageModal(guild: Djs.Guild, ul: Translation) {
+function messageModal(guild: Djs.Guild, ul: Translation, customId: string) {
 	const current = getConfig(guild.id).messageToSend;
 	const input = new Djs.TextInputBuilder()
 		.setCustomId("message")
@@ -614,7 +596,7 @@ function messageModal(guild: Djs.Guild, ul: Translation) {
 		.setPlaceholder(DEFAULT_MESSAGE);
 	if (current && current !== DEFAULT_MESSAGE) input.setValue(current);
 	return new Djs.ModalBuilder()
-		.setCustomId(`${PANEL_PREFIX}:messageModal`)
+		.setCustomId(customId)
 		.setTitle(ul("panel.general.message.title"))
 		.addLabelComponents(
 			new Djs.LabelBuilder()
@@ -734,6 +716,8 @@ export async function openPanel(
 		filter: (i) =>
 			i.user.id === interaction.user.id && i.customId.startsWith(PANEL_PREFIX),
 		idle: TIMEOUT,
+		// Permissions are not checked again after opening
+		time: PANEL_LIFETIME,
 	});
 
 	collector.on("collect", async (i) => {
@@ -755,42 +739,50 @@ export async function openPanel(
 
 	const handlePanelInteraction = async (i: Djs.MessageComponentInteraction) => {
 		let warning: string | undefined;
-		const [, action, arg, kind, listPage] = i.customId.split(":");
-		if (i.isButton() && action === "message") {
-			await i.showModal(messageModal(guild, ul));
+		const [, action, arg, kind, listPage, itemsRole] = i.customId.split(":");
+		// Unique per click: a modal opened from another panel or click can't be taken
+		const modalId = `${PANEL_PREFIX}:modal:${i.id}`;
+		const awaitModal = async () => {
 			const submit = await i
 				.awaitModalSubmit({
-					filter: (m) =>
-						m.customId === `${PANEL_PREFIX}:messageModal` &&
-						m.user.id === interaction.user.id,
+					filter: (m) => m.customId === modalId && m.user.id === interaction.user.id,
 					time: TIMEOUT,
 				})
 				.catch(() => undefined);
 			if (!submit?.isFromMessage()) return;
-			const message = submit.fields.getTextInputValue("message").trim();
-			db.settings.set(
-				guild.id,
-				message || DEFAULT_MESSAGE,
-				"configuration.messageToSend"
-			);
+			if (!collector.ended) return submit;
+			await submit.reply({
+				content: ul("panel.expired", { cmd: commandMention(guild, "config") }),
+				flags: Djs.MessageFlags.Ephemeral,
+			});
+		};
+		if (i.isButton() && action === "message") {
+			await i.showModal(messageModal(guild, ul, modalId));
+			const submit = await awaitModal();
+			if (!submit) return;
+			const message = submit.fields.getTextInputValue("message");
+			// Empty resets the message, blank (spaces only) can't be sent by Discord
+			const blank = message.length > 0 && message.trim().length === 0;
+			if (!blank)
+				db.settings.set(
+					guild.id,
+					message || DEFAULT_MESSAGE,
+					"configuration.messageToSend"
+				);
 			await submit.update({
 				allowedMentions: NO_MENTIONS,
-				components: renderPanel(guild, ul, state),
+				components: renderPanel(guild, ul, state, {
+					warning: blank ? ul("panel.general.message.blank") : undefined,
+				}),
 			});
 			return;
 		}
 		if (i.isButton() && action === "bulk") {
-			const { list, roleId } = state;
-			await i.showModal(bulkModal(list, ul));
-			const submit = await i
-				.awaitModalSubmit({
-					filter: (m) =>
-						m.customId === `${PANEL_PREFIX}:bulkModal` &&
-						m.user.id === interaction.user.id,
-					time: TIMEOUT,
-				})
-				.catch(() => undefined);
-			if (!submit?.isFromMessage()) return;
+			const target: ListTarget = { list: state.list, roleId: state.roleId };
+			await i.showModal(bulkModal(target.list, ul, modalId));
+			const submit = await awaitModal();
+			if (!submit) return;
+			const { list } = target;
 			const ids: string[] = [];
 			const types = new Map<string, Djs.ChannelType>();
 			for (let n = 0; n < BULK_FIELDS; n++) {
@@ -804,10 +796,7 @@ export async function openPanel(
 						types.set(channel.id, channel.type);
 					}
 			}
-			const sameList = listKey(list) === listKey(state.list) && roleId === state.roleId;
-			const warning = sameList
-				? saveSelection(guild, state, ids, types, ul, true)
-				: undefined;
+			const warning = saveSelection(guild, target, ids, types, ul, true);
 			await submit.update({
 				allowedMentions: NO_MENTIONS,
 				components: renderPanel(guild, ul, state, { warning }),
@@ -831,7 +820,8 @@ export async function openPanel(
 			(i.isRoleSelectMenu() || i.isChannelSelectMenu()) &&
 			action === "items" &&
 			`${arg}:${kind}` === listKey(state.list) &&
-			Number(listPage) === state.listPage
+			Number(listPage) === state.listPage &&
+			(itemsRole || undefined) === state.roleId
 		) {
 			const types = new Map<string, Djs.ChannelType>();
 			if (i.isChannelSelectMenu())
@@ -867,8 +857,8 @@ export async function openPanel(
 	};
 
 	collector.on("end", async () => {
-		await interaction
-			.editReply({
+		await message
+			.edit({
 				allowedMentions: NO_MENTIONS,
 				components: renderPanel(guild, ul, state, { closed: true }),
 			})

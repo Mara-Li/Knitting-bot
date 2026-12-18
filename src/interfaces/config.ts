@@ -74,3 +74,6 @@ export type Configuration = {
 export type Translation = TFunction<"translation", undefined>;
 export type TranslationKey = ParseKeys<"translation">;
 export type TChannel = "channel" | "thread" | "category" | "forum";
+
+/** Result of adding a member to a thread */
+export type AddResult = "added" | "skipped" | "failed";

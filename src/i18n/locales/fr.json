@@ -173,6 +173,7 @@
 				"title": "Salon de logs"
 			},
 			"message": {
+				"blank": "⚠️ Un message ne contenant que des espaces ne peut pas être envoyé : le message actuel est conservé.",
 				"desc": "Message envoyé dans les fils pour ajouter les membres sans les mentionner.",
 				"edit": "Modifier",
 				"hint": "Vide pour revenir au message par défaut (_ _). Pas d'émojis d'autres serveurs.",

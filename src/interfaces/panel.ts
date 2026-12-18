@@ -69,13 +69,18 @@ export const FILTER_LISTS: Partial<Record<ToggleKey, ListRef>> = {
 	followOnlyRoleIn: { kind: "roleIn", mode: "follow" },
 };
 
-export type PanelState = {
+/** List edited by a save; `shown` are the ids displayed in the select */
+export type ListTarget = { list: ListRef; roleId?: string; shown?: string[] };
+
+export type PanelState = ListTarget & {
 	page: PanelPage;
-	list: ListRef;
 	listPage: number;
-	roleId?: string;
 	showInactive?: boolean;
 };
+
+/** Hard limit of a panel, even when used */
+export const PANEL_LIFETIME = 15 * 60 * 1000;
+export const MESSAGE_PREVIEW = 300;
 
 export const CHANNEL_TYPES = [
 	Djs.ChannelType.GuildCategory,
