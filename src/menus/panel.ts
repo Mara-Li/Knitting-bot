@@ -165,9 +165,11 @@ function paginate(ids: string[]) {
 
 function movedWarning(ul: Translation, from: CommandMode, items: string[]) {
 	if (items.length === 0) return;
+	// Bounded: a bulk add can move up to 125 items
+	const rest = items.length - MAX_LINES;
 	return ul(`panel.lists.moved.${from}`, {
 		count: items.length,
-		items: items.join(", "),
+		items: items.slice(0, MAX_LINES).join(", ") + (rest > 0 ? ` (+${rest})` : ""),
 	});
 }
 
@@ -373,7 +375,7 @@ function addListsPage(
 		);
 	buttons.addComponents(
 		new Djs.ButtonBuilder()
-			.setCustomId(`${PANEL_PREFIX}:bulk`)
+			.setCustomId(`${PANEL_PREFIX}:bulk:${state.render}`)
 			.setStyle(Djs.ButtonStyle.Primary)
 			.setEmoji("➕")
 			.setLabel(ul("panel.lists.bulk.button"))
@@ -778,7 +780,10 @@ export async function openPanel(
 			});
 			return;
 		}
-		if (i.isButton() && action === "bulk") {
+		if (i.isButton() && action === "bulk" && Number(arg) !== state.render) {
+			// The list shown may not be the one in the state: don't open the modal
+			warning = ul("panel.lists.stale");
+		} else if (i.isButton() && action === "bulk") {
 			const target: ListTarget = { list: state.list, roleId: state.roleId };
 			await i.showModal(bulkModal(target.list, ul, modalId));
 			const submit = await awaitModal();

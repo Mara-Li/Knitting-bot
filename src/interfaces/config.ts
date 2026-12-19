@@ -15,6 +15,8 @@ export type ServerData = {
 	ignore: IgnoreFollow;
 	follow: IgnoreFollow;
 	messageCache: Record<string, string>;
+	/** Old per-guild commands removed (commands are global) */
+	guildCommandsCleared?: boolean;
 }
 
 

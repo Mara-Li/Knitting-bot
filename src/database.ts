@@ -18,6 +18,7 @@ function getDefaultServerData(): ServerData {
 		follow: { ...DEFAULT_IGNORE_FOLLOW },
 		ignore: { ...DEFAULT_IGNORE_FOLLOW },
 		messageCache: {},
+		guildCommandsCleared: true,
 	};
 }
 
