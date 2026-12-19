@@ -149,7 +149,7 @@ export default {
 			const type = interaction.options.getString("type", true);
 			const guildID = interaction.guild.id;
 			if (type === "all") {
-				db.releaseMessageCache(guildID);
+				db.clearMessageCache(guildID);
 				db.settings.delete(guildID);
 			} else if (type === "messageCache") {
 				db.clearMessageCache(guildID);

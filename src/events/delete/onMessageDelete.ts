@@ -2,8 +2,6 @@ import type { Client } from "discord.js";
 import db from "../../database";
 import { getTranslation } from "../../i18n";
 import { discordLogs } from "../../utils";
-import { isPlaceholder } from "../../utils/add";
-import { isThreadTracked } from "../../utils/data_check";
 
 /**
  * @param {Client} client - Discord.js Client
@@ -19,13 +17,8 @@ export default (client: Client): void => {
 		const guildId = message.guild.id;
 		const threadId = message.channel.id;
 		const cachedMessageId = db.getCachedMessage(guildId, threadId);
-		// Our cached message, or a placeholder whose id was evicted from the cache
-		const placeholder =
-			cachedMessageId === message.id ||
-			(!cachedMessageId &&
-				isPlaceholder(message.channel, message) &&
-				isThreadTracked(message.channel));
-		if (placeholder) {
+		// If this deleted message was our cached message, warn the admins
+		if (cachedMessageId === message.id) {
 			db.forgetMessage(guildId, threadId);
 			const ul = getTranslation(guildId, { locale: message.guild.preferredLocale });
 			await discordLogs(

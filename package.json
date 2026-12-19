@@ -39,7 +39,6 @@
 		"glob": "^15.0.5",
 		"i18next": "^27.2.12",
 		"load-tsconfig": "^0.2.5",
-		"lru-cache": "^11.6.0",
 		"p-limit": "^7.3.3",
 		"readline-sync": "^1.4.10",
 		"uniformize": "^2.6.1"

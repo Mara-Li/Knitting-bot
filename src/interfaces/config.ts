@@ -14,7 +14,8 @@ export type ServerData = {
 	configuration: Configuration;
 	ignore: IgnoreFollow;
 	follow: IgnoreFollow;
-	messageCache: Record<string, string>;
+	/** @deprecated Moved to its own Enmap, only read to migrate it */
+	messageCache?: Record<string, string>;
 	/** Old per-guild commands removed (commands are global) */
 	guildCommandsCleared?: boolean;
 }

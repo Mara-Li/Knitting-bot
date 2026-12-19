@@ -168,12 +168,9 @@ async function splitAndSend(toPing: Djs.GuildMember[], message: Djs.Message) {
 const MAX_PAGES = 10;
 
 /** Message used to add members: sent by the bot, not a command response */
-export function isPlaceholder(
-	thread: Djs.ThreadChannel,
-	message: Djs.Message | Djs.PartialMessage
-) {
+function isPlaceholder(thread: Djs.ThreadChannel, message: Djs.Message) {
 	return (
-		message.author?.id === thread.client.user.id &&
+		message.author.id === thread.client.user.id &&
 		message.type === Djs.MessageType.Default &&
 		!message.interactionMetadata
 	);

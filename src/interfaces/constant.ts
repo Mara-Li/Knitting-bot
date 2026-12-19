@@ -8,8 +8,6 @@ export const EMOJI =
 		? process.env.MESSAGE
 		: "_ _";
 export const VERSION = pkg.version ?? "0.0.0";
-/** Max placeholder messages remembered per guild (least recently used are dropped) */
-export const MESSAGE_CACHE_LIMIT = Number(process.env.MESSAGE_CACHE_LIMIT) || 1000;
 export const DESTROY_DATABASE = process.env.DESTROY === "true";
 export const INFO_EMOJI = {
 	discord: process.env.DISCORD ?? "1125076859881791590",

@@ -1,6 +1,5 @@
 import { Locale } from "discord.js";
 import Enmap from "enmap";
-import { LRUCache } from "lru-cache";
 import {
 	DEFAULT_CONFIGURATION,
 	DEFAULT_IGNORE_FOLLOW,
@@ -8,16 +7,15 @@ import {
 	type IgnoreFollowKey,
 	type ServerData,
 } from "./interfaces";
-import { EMOJI, MESSAGE_CACHE_LIMIT } from "./interfaces/constant";
+import { EMOJI } from "./interfaces/constant";
 
-const messageCaches = new Map<string, LRUCache<string, string>>();
+const messageKey = (guildId: string, threadId: string) => `${guildId}:${threadId}`;
 
 function getDefaultServerData(): ServerData {
 	return {
 		configuration: { ...DEFAULT_CONFIGURATION },
 		follow: { ...DEFAULT_IGNORE_FOLLOW },
 		ignore: { ...DEFAULT_IGNORE_FOLLOW },
-		messageCache: {},
 		guildCommandsCleared: true,
 	};
 }
@@ -29,6 +27,10 @@ export default {
 	cacheUpdateTimestamps: new Enmap<{ lastUpdate: number }>({
 		inMemory: true,
 	}),
+	/**
+	 * Bot message of each thread (`guildId:threadId` → message id), kept until deleted
+	 */
+	messages: new Enmap<string>({ name: "Messages" }),
 	/**
 	 * Main Enmap for server settings
 	 */
@@ -49,44 +51,29 @@ export default {
 	 */
 
 	clearMessageCache(guildId: string): void {
-		messageCaches.delete(guildId);
-		this.settings.set(guildId, {}, "messageCache");
-	},
-	/** Drop the in-memory LRU of a guild (when its data is deleted) */
-	releaseMessageCache(guildId: string): void {
-		messageCaches.delete(guildId);
+		for (const key of this.messages.keys())
+			if (key.startsWith(`${guildId}:`)) this.messages.delete(key);
 	},
 	getCachedMessage(guildId: string, threadId: string): string | undefined {
-		return this.messageLru(guildId).get(threadId);
+		return this.messages.get(messageKey(guildId, threadId));
 	},
 	rememberMessage(guildId: string, threadId: string, messageId: string): void {
-		const lru = this.messageLru(guildId);
-		if (lru.get(threadId) === messageId) return;
-		lru.set(threadId, messageId);
-		this.saveMessageCache(guildId, lru);
+		const key = messageKey(guildId, threadId);
+		if (this.messages.get(key) !== messageId) this.messages.set(key, messageId);
 	},
 	forgetMessage(guildId: string, threadId: string): void {
-		const lru = this.messageLru(guildId);
-		if (lru.delete(threadId)) this.saveMessageCache(guildId, lru);
+		const key = messageKey(guildId, threadId);
+		if (this.messages.has(key)) this.messages.delete(key);
 	},
-	/**
-	 * Per-guild LRU of placeholder message ids, loaded from the database on first use.
-	 * The database keeps the entries from least to most recently used.
-	 */
-	messageLru(guildId: string): LRUCache<string, string> {
-		let lru = messageCaches.get(guildId);
-		if (lru) return lru;
-		lru = new LRUCache<string, string>({ max: MESSAGE_CACHE_LIMIT });
-		const stored = this.settings.get(guildId, "messageCache") ?? {};
-		// Path deletes leave empty keys behind
-		for (const [threadId, messageId] of Object.entries(stored))
-			if (messageId) lru.set(threadId, messageId);
-		messageCaches.set(guildId, lru);
-		if (Object.keys(stored).length !== lru.size) this.saveMessageCache(guildId, lru);
-		return lru;
-	},
-	saveMessageCache(guildId: string, lru: LRUCache<string, string>): void {
-		this.settings.set(guildId, Object.fromEntries(lru.rentries()), "messageCache");
+	/** Move the message ids stored in the settings by older versions to their own Enmap */
+	migrateMessageCache(): void {
+		for (const guildId of this.settings.keys()) {
+			const legacy = this.settings.get(guildId, "messageCache");
+			if (!legacy) continue;
+			for (const [threadId, messageId] of Object.entries(legacy))
+				if (messageId) this.rememberMessage(guildId, threadId, messageId);
+			this.settings.delete(guildId, "messageCache");
+		}
 	},
 	getAllFollowedChannels(guildId: string): string[] {
 		const follow = this.settings.get(guildId, "follow");
