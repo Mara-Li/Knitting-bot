@@ -3,21 +3,20 @@ import Enmap from "enmap";
 import {
 	DEFAULT_CONFIGURATION,
 	DEFAULT_IGNORE_FOLLOW,
+	EMOJI,
 	type IgnoreFollow,
 	type IgnoreFollowKey,
-	type PaginatedIdsState,
-	type RoleInPaginationState,
-	type ServerData
+	type ServerData,
 } from "./interfaces";
-import { EMOJI } from "./interfaces/constant";
 
+const messageKey = (guildId: string, threadId: string) => `${guildId}:${threadId}`;
 
 function getDefaultServerData(): ServerData {
 	return {
 		configuration: { ...DEFAULT_CONFIGURATION },
 		follow: { ...DEFAULT_IGNORE_FOLLOW },
 		ignore: { ...DEFAULT_IGNORE_FOLLOW },
-		messageCache: {},
+		guildCommandsCleared: true,
 	};
 }
 
@@ -28,15 +27,10 @@ export default {
 	cacheUpdateTimestamps: new Enmap<{ lastUpdate: number }>({
 		inMemory: true,
 	}),
-	messageToStateKey: new Enmap<string>({
-		inMemory: true,
-	}),
-	globalPaginationStates: new Enmap<PaginatedIdsState>({
-		inMemory: true,
-	}),
-	roleInStates: new Enmap<RoleInPaginationState>({
-		inMemory: true,
-	}),
+	/**
+	 * Bot message of each thread (`guildId:threadId` → message id), kept until deleted
+	 */
+	messages: new Enmap<string>({ name: "Messages" }),
 	/**
 	 * Main Enmap for server settings
 	 */
@@ -52,12 +46,30 @@ export default {
 		follow: { ...DEFAULT_IGNORE_FOLLOW },
 		ignore: { ...DEFAULT_IGNORE_FOLLOW },
 	},
-	/*
-	  Useful methods
-	 */
-
 	clearMessageCache(guildId: string): void {
-		this.settings.set(guildId, {}, "messageCache");
+		for (const key of this.messages.keys())
+			if (key.startsWith(`${guildId}:`)) this.messages.delete(key);
+	},
+	getCachedMessage(guildId: string, threadId: string): string | undefined {
+		return this.messages.get(messageKey(guildId, threadId));
+	},
+	rememberMessage(guildId: string, threadId: string, messageId: string): void {
+		const key = messageKey(guildId, threadId);
+		if (this.messages.get(key) !== messageId) this.messages.set(key, messageId);
+	},
+	forgetMessage(guildId: string, threadId: string): void {
+		const key = messageKey(guildId, threadId);
+		if (this.messages.has(key)) this.messages.delete(key);
+	},
+	/** Move the message ids stored in the settings by older versions to their own Enmap */
+	migrateMessageCache(): void {
+		for (const guildId of this.settings.keys()) {
+			const legacy = this.settings.get(guildId, "messageCache");
+			if (!legacy) continue;
+			for (const [threadId, messageId] of Object.entries(legacy))
+				if (messageId) this.rememberMessage(guildId, threadId, messageId);
+			this.settings.delete(guildId, "messageCache");
+		}
 	},
 	getAllFollowedChannels(guildId: string): string[] {
 		const follow = this.settings.get(guildId, "follow");

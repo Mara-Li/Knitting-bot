@@ -4,7 +4,7 @@ The bot is made with [discord.js](https://discord.js.org/#/). You need to have [
 After cloning the repo, you need to install the dependencies with:
 
 ```bash
-npm run init
+pnpm run init
 ```
 
 The script will ask your for your `.env` variable, and the file will be created automatically.

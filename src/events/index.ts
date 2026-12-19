@@ -13,17 +13,17 @@ import memberUpdate from "./updated/memberUpdate";
 import onChannelUpdate from "./updated/onChannelUpdate";
 
 export {
-	onNewMember,
-	onThreadCreated,
-	onChannelDelete,
-	onMessageDelete,
-	onRoleDeleted,
-	onThreadDeleted,
 	interactionCreate,
-	onBotEnter,
-	onGuildQuit,
-	onPinsUpdate,
-	ready,
 	memberUpdate,
+	onBotEnter,
+	onChannelDelete,
 	onChannelUpdate,
+	onGuildQuit,
+	onMessageDelete,
+	onNewMember,
+	onPinsUpdate,
+	onRoleDeleted,
+	onThreadCreated,
+	onThreadDeleted,
+	ready,
 };

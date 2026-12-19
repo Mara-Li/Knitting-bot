@@ -34,9 +34,6 @@ export default (client: Client): void => {
 			return;
 		}
 		await updateCache(newChannel.guild);
-		const followOnlyChannelEnabled =
-			db.settings.get(guildId, "configuration.followOnlyChannel") ??
-			db.defaultValues.configuration.followOnlyChannel;
 		const isCategory = newChannel.type === ChannelType.GuildCategory;
 
 		if (isCategory) {
@@ -55,7 +52,7 @@ export default (client: Client): void => {
 					}
 					// Collect tasks instead of awaiting per child
 					for (const thread of threads.values()) {
-						tasks.push(async () => updateThread(followOnlyChannelEnabled, thread));
+						tasks.push(async () => updateThread(thread));
 					}
 				}
 			}
@@ -78,7 +75,7 @@ export default (client: Client): void => {
 			const threads = newTextChannel.threads.cache;
 			if (threads.size === 0) return;
 			const tasks = Array.from(threads.values()).map((thread) => {
-				return async () => updateThread(followOnlyChannelEnabled, thread);
+				return async () => updateThread(thread);
 			});
 			await runWithConcurrency(tasks, 3);
 		}

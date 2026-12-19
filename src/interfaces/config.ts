@@ -1,11 +1,10 @@
-import type * as Djs from "discord.js";
 import { Locale } from "discord.js";
-import type { TFunction } from "i18next";
+import type { ParseKeys, TFunction } from "i18next";
 
 export type RoleIn = {
 	roleId: string;
 	channelIds: string[];
-}
+};
 
 /**
  * Interface for unified ServerData Enmap
@@ -15,9 +14,11 @@ export type ServerData = {
 	configuration: Configuration;
 	ignore: IgnoreFollow;
 	follow: IgnoreFollow;
-	messageCache: Record<string, string>;
-}
-
+	/** @deprecated Moved to its own Enmap, only read to migrate it */
+	messageCache?: Record<string, string>;
+	/** Old per-guild commands removed (commands are global) */
+	guildCommandsCleared?: boolean;
+};
 
 export type ConfigurationKey = keyof Configuration;
 
@@ -28,7 +29,7 @@ export type IgnoreFollow = {
 	channel: string[];
 	forum: string[];
 	onlyRoleIn: RoleIn[];
-}
+};
 
 export type IgnoreFollowKey = keyof IgnoreFollow;
 
@@ -70,10 +71,11 @@ export type Configuration = {
 	pin: boolean;
 	messageToSend: string;
 	log: boolean | string;
-}
+};
 
 export type Translation = TFunction<"translation", undefined>;
+export type TranslationKey = ParseKeys<"translation">;
 export type TChannel = "channel" | "thread" | "category" | "forum";
-export type ArrayChannel = Array<
-	Djs.CategoryChannel | Djs.TextChannel | Djs.AnyThreadChannel | Djs.ForumChannel
->;
+
+/** Result of adding a member to a thread */
+export type AddResult = "added" | "skipped" | "failed";

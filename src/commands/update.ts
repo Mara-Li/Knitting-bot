@@ -3,7 +3,7 @@ import { getUl, t } from "../i18n";
 import type { Translation } from "../interfaces";
 import { fetchArchived, updateCache } from "../utils";
 import { addRoleAndUserToThread } from "../utils/add";
-import { checkThread } from "../utils/data_check";
+import { checkThread, isThreadTracked } from "../utils/data_check";
 import "../discord_ext.js";
 import db from "../database";
 import { runWithConcurrency } from "../utils/concurrency";
@@ -95,11 +95,7 @@ async function updateAllThreads(
 	const tasks: (() => Promise<void>)[] = [];
 	for (const thread of toUpdate) {
 		if (thread.locked) continue;
-		const shouldUpdate =
-			(!db.settings.get(guild, "configuration.followOnlyChannel") &&
-				!checkThread(thread, "ignore")) ||
-			checkThread(thread, "follow");
-		if (shouldUpdate) {
+		if (isThreadTracked(thread)) {
 			tasks.push(async () => {
 				try {
 					// Only fetch members if the cache is empty to avoid unnecessary gateway requests

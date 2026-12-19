@@ -36,71 +36,6 @@ export function isUserInThread(
 }
 
 /**
- * Verify that the role is allowed by the settings for the thread.
- * - if on: "ignore" => verify that the role is ignored
- * - if on: "follow" => verify that the role is followed
- * @param role {@link Djs.GuildMemberRoleManager} The role to check
- * @param on {"ignore" | "follow"} The settings map to check
- */
-export function checkMemberRole(
-	role: Djs.GuildMemberRoleManager,
-	on: "ignore" | "follow"
-) {
-	const guild = role.guild.id;
-	if (on === "follow" && !db.settings.get(guild, "configuration.followOnlyRole"))
-		return true;
-	const roleIds = db.settings.get(guild, `${on}.role`) ?? [];
-	const allMemberRoles = role.cache;
-	return allMemberRoles.some((memberRole) => roleIds.includes(memberRole.id));
-}
-
-/**
- * Verify that the role is allowed by the settings for the thread.
- * - if on: "ignore" => verify that the role is ignored
- * - if on: "follow" => verify that the role is followed
- * @param role {@link Role} The role to check
- * @param on {"ignore" | "follow"} The settings map to check
- */
-export function checkRole(role: Djs.Role, on: "ignore" | "follow") {
-	const guild = role.guild.id;
-	if (on === "follow" && !db.settings.get(guild, "configuration.followOnlyRole"))
-		return true;
-	const roleIds = db.settings.get(guild, `${on}.role`) ?? [];
-	return roleIds.includes(role.id);
-}
-
-/**
- * Verify that the role is allowed by the settings for a specific thread.
- * - if on: "ignore" => verify that the role is ignored for the specific thread
- * - if on: "follow" => verify that the role is followed for the specific thread
- * @param on {"ignore" | "follow"} The settings map to check
- * @param roleManager {@link Djs.GuildMemberRoleManager} The role to check
- * @param thread {@link Djs.ThreadChannel} The thread to check
- */
-export function checkMemberRoleIn(
-	on: "follow" | "ignore",
-	roleManager: Djs.GuildMemberRoleManager,
-	thread: Djs.ThreadChannel
-) {
-	const guild = thread.guild.id;
-	if (on === "follow" && !db.settings.get(guild, "configuration.followOnlyRoleIn"))
-		return true;
-	const roles = roleManager.cache;
-	const parentChannel = thread.parent;
-	const categoryOfParent = parentChannel?.parent;
-	const roleIn = db.settings.get(guild, `${on}.onlyRoleIn`) ?? [];
-	return roles.some((role) => {
-		const find = roleIn.find((r) => r.roleId === role.id);
-		if (!find) return false;
-		return find.channelIds.some((channelId) => {
-			if (channelId === thread.id) return true;
-			if (channelId === parentChannel?.id) return true;
-			return channelId === categoryOfParent?.id;
-		});
-	});
-}
-
-/**
  * Verify that the role is allowed by the settings for a specific thread.
  * - if on: "ignore" => verify that the role is ignored for the specific thread
  * - if on: "follow" => verify that the role is followed for the specific thread
@@ -138,47 +73,22 @@ export function checkRoleIn(
 
 export function checkThread(channel: Djs.ThreadChannel, on: "ignore" | "follow") {
 	const guild = channel.guild.id;
-	const parentChannels = channel.parent;
-	const categoryOfParent = parentChannels?.parent;
-	const threadIds = db.getMaps(on, "thread", guild);
-	const channelIds = db.getMaps(on, "channel", guild);
-	const categoryIds = db.getMaps(on, "category", guild);
-	const forumIds = db.getMaps(on, "forum", guild);
-	return (
-		channelIds.includes(channel.id) ||
-		forumIds.includes(channel.id) ||
-		(categoryOfParent && categoryIds.includes(categoryOfParent.id)) ||
-		threadIds.includes(channel.id)
-	);
+	const parent = channel.parent;
+	const category = parent?.parent;
+	if (db.getMaps(on, "thread", guild).includes(channel.id)) return true;
+	if (parent) {
+		if (db.getMaps(on, "channel", guild).includes(parent.id)) return true;
+		if (db.getMaps(on, "forum", guild).includes(parent.id)) return true;
+	}
+	return !!category && db.getMaps(on, "category", guild).includes(category.id);
 }
 
 /**
- * Get all members that have the permission to view the thread
+ * Whether the thread should be updated according to the "channel only" mode
+ * and the ignored channels.
  */
-export function getMemberPermission(
-	members: Djs.Collection<string, Djs.GuildMember>,
-	thread: Djs.ThreadChannel | Djs.TextChannel,
-	allow = true
-) {
-	if (allow) {
-		return members.filter((member) => {
-			const channelToCheck = thread.isThread() ? thread.parent : thread;
-			if (!channelToCheck) return false;
-			const memberPermissions = channelToCheck.permissionsFor(member);
-			return (
-				memberPermissions.has("ViewChannel") &&
-				memberPermissions.has("ReadMessageHistory")
-			);
-		});
-	}
-	if (!allow) {
-		return members.filter((member) => {
-			const memberPermissions = thread.permissionsFor(member);
-			return (
-				!memberPermissions.has("ViewChannel", true) ||
-				!memberPermissions.has("ReadMessageHistory", true)
-			);
-		});
-	}
-	return members;
+export function isThreadTracked(thread: Djs.ThreadChannel) {
+	if (db.settings.get(thread.guild.id, "configuration.followOnlyChannel"))
+		return checkThread(thread, "follow");
+	return !checkThread(thread, "ignore");
 }

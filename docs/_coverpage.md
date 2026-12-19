@@ -2,7 +2,7 @@
 
 ![logo](./_media/logo.png)
 
-# Knitting  
+# Magnette  
 > A little discord bot that automatically add or remove members in thread, without pinging them!
 
 [📜 Documentation](en/README.md)

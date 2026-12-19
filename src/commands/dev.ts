@@ -99,8 +99,7 @@ export default {
 
 			const channel = interaction.channel;
 			if (
-				!channel ||
-				!channel.isTextBased() ||
+				!channel?.isTextBased() ||
 				channel.isDMBased() ||
 				channel.isVoiceBased() ||
 				channel.isThread()
@@ -149,9 +148,11 @@ export default {
 			const itemType = interaction.options.getString("item_type");
 			const type = interaction.options.getString("type", true);
 			const guildID = interaction.guild.id;
-			if (type === "all") db.settings.delete(guildID);
-			else if (type === "messageCache") {
-				db.settings.set(guildID, {}, "messageCache");
+			if (type === "all") {
+				db.clearMessageCache(guildID);
+				db.settings.delete(guildID);
+			} else if (type === "messageCache") {
+				db.clearMessageCache(guildID);
 			} else if (itemType) {
 				if (type === "follow")
 					db.settings.set(guildID, [], `follow.${itemType as IgnoreFollowKey}`);

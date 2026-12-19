@@ -1,50 +1,77 @@
 # Configuration
 
-La commande slash `/config` vous permet de configurer le bot. Elle ouvrira une fenêtre avec des boutons pour changer la configuration.
+La commande `/config` ouvre le panneau de configuration de Magnette. Elle n'a pas d'option : tout se règle dans le panneau, et chaque changement est enregistré immédiatement.
 
-## `/config langue`
-Permet d'afficher la langue actuelle et de la changer.
+Le sélecteur **Pages**, en bas du panneau, permet de passer d'une page à l'autre. Chaque page se termine par le **comportement actuel** du bot : **qui** est ajouté, **où** et **quand**. Le panneau se ferme après 10 minutes d'inactivité, et au plus tard après 15 minutes ; relancez `/config` pour le rouvrir.
 
-## `/config mode`
+## 🎯 Filtres
 
-Affiche les modes actuels et permet de les changer. Vous pouvez :
-- Suivre uniquement un channel[^1] spécifique.
-- Suivre uniquement un rôle spécifique.
-- `Suivre [@role] pour [@channel]`, mode qui ne peut pas être utilisé avec les autres modes.
+![img.png](../_media/config/filtre.png)
 
-## `/config auto`
+Limiter l'ajout à certains rôles ou salons :
+- **Seulement certains rôles** : seuls les membres ayant un rôle suivi sont ajoutés.
+- **Seulement certains salons** : seuls les fils des salons[^1] suivis sont mis à jour.
+- **Rôles limités à certains salons** : chaque rôle n'est ajouté que dans les salons qui lui sont associés. Ce filtre ne peut pas être utilisé avec les deux autres.
 
-Permet d'afficher les événements automatiques actuels et de les changer. Vous pouvez activer ou désactiver les évènements automatiques suivants :
-- Création d'un fil de discussion.
-- Mise à jour des permissions d'un channel, catégorie, forum ou thread.
-- Mise à jour des rôles d'un utilisateur.
-- Arrivée d'un utilisateur sur le serveur.
+Sans filtre, toutes les personnes qui peuvent voir un fil y sont ajoutées, sauf les rôles et salons ignorés.
 
-Vous pouvez aussi activer le mode `manuel`, qui désactive tous les évènements automatiques.
+Activer un filtre dont la liste est vide ouvre directement cette liste dans la page **Rôles et salons** : tant qu'elle est vide, personne n'est ajouté.
 
-## `/config aide`
+## 📋 Rôles et salons
+![img.png](../_media/config/role_salon.png)
+Choisir les rôles et salons suivis ou ignorés. Seules les listes utilisées par les filtres actifs sont affichées :
 
-Affiche les informations générale sur la configuration du bot, ainsi qu'un lien vers le README.
+| Liste | Utilisée quand |
+|---|---|
+| Rôles suivis | **Seulement certains rôles** est activé |
+| Rôles ignorés | **Rôles limités à certains salons** est désactivé (ils l'emportent sur les rôles suivis) |
+| Salons suivis | **Seulement certains salons** est activé |
+| Salons ignorés | **Seulement certains salons** est désactivé |
+| Rôles associés à des salons | **Rôles limités à certains salons** est activé |
+| Rôles ignorés dans certains salons | **Rôles limités à certains salons** est désactivé |
 
-## `/config pin`
+Les autres listes restent accessibles avec l'option **Afficher les listes inactives** du sélecteur : elles s'appliqueront si vous changez de filtre.
 
-Normalement, le bot envoie un message (`_ _` par défaut) dans le fil de discussion, et le modifie pour ajouter les utilisateurs/rôles. Ensuite, lorsque le bot met à jour le fil pour ajouter les utilisateurs, il modifie ce message.
+Les salons regroupent les catégories, salons textuels, forums et fils. Suivre ou ignorer une catégorie ou un forum s'applique à tous leurs fils.
 
-Ce message est automatiquement sauvegardé dans la base de données via ses identifiants (`thread.id` puis `message.id`).
+Un élément ne peut pas être à la fois suivi et ignoré : l'ajouter à une liste le retire de l'autre.
 
-Cependant, lors de rares cas, le message peut ne pas être retrouvé alors qu'il existe.
+Les sélecteurs de Discord sont limités à 25 éléments par validation : au-delà, la liste est découpée en pages (◀ ▶), et une nouvelle page apparaît quand la dernière est pleine. Si vous cochez plus de 25 éléments dans un même sélecteur, Discord refuse la validation et rien n'est enregistré.
 
-Ce paramètre permet d'épingler automatiquement le *placeholder* pour retrouver plus facilement le message lorsqu'il ne se trouve pas dans la base de données.
+Pour ajouter beaucoup d'éléments d'un coup, le bouton **➕ Ajouter en masse** ouvre une fenêtre avec 5 sélecteurs, soit jusqu'à 125 éléments par validation. Les éléments déjà présents sont ignorés, et la liste est paginée automatiquement.
 
-> [!warning] 
-> Si le message n'est pas retrouvé ni dans la base ni dans les messages épinglés, le bot tentera de le retrouver dans les messages des fils avec une certaine limite au nombre de messages. Si le message n'est pas retrouvé, il sera reconstruit.
+Pour les rôles associés à des salons, la liste affiche le nombre de salons de chaque rôle ; choisissez un rôle pour voir et modifier ses salons.
 
-## `/config placeholder`
-Par défaut, le bot envoie un message avec le contenu `_ _` dans le fil de discussion pour le modifier plus tard.
-Avec cette commande, vous pouvez changer ce message de *placeholder* pour un message personnalisé.
+Pour un grand nombre de fils, privilégiez leur catégorie ou leur forum : un seul élément s'applique à tous leurs fils.
 
-## `/config afficher`
+## ⚡ Déclenchement
 
-Permet d'afficher la configuration actuelle du serveur.
+![img.png](../_media/config/declenchement.png)
 
-[^1]: Le channel inclut ici les threads, channels, forums et catégories.
+Choisir quand le bot ajoute les membres :
+- Création d'un fil.
+- Modification des permissions d'un salon, d'une catégorie ou d'un forum.
+- Modification des rôles d'un membre (nécessite la permission **Voir les logs du serveur**).
+- Arrivée d'un membre sur le serveur.
+
+Le **mode manuel** désactive tous ces évènements : les fils ne sont alors mis à jour qu'avec [`/update`](update.md).
+
+## ⚙️ Général
+
+![img.png](../_media/config/general.png)
+
+- **Salon de logs** : salon où Magnette indique les membres qu'il ajoute. Videz le sélecteur pour désactiver les logs.
+- **Langue** : langue des logs et du panneau.
+- **Épingler le message** : épingle le message du bot dans chaque fil (voir ci-dessous).
+- **Message du bot** : le bouton **Modifier** ouvre une fenêtre pour changer le message (*placeholder*) envoyé dans les fils. Laissez-le vide pour revenir au message par défaut `_ _`. Les émojis d'autres serveurs ne sont pas supportés.
+
+### Épingler le message
+
+Le bot envoie un message (`_ _` par défaut) dans le fil, puis le modifie pour ajouter les membres sans les mentionner. Lors des mises à jour suivantes, il réutilise ce message, dont l'identifiant est enregistré.
+
+Dans de rares cas, le message peut ne pas être retrouvé alors qu'il existe. Épingler le message permet de le retrouver plus facilement.
+
+> [!caution]
+> Si le message n'est retrouvé ni dans la base ni dans les messages épinglés, le bot le cherche dans les derniers messages du fil. S'il n'est toujours pas trouvé, un nouveau message est envoyé.
+
+[^1]: Les salons incluent ici les fils, salons textuels, forums et catégories.

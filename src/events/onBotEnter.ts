@@ -1,21 +1,9 @@
 import type { Client } from "discord.js";
-import { ALL_COMMANDS } from "../commands";
 import db from "../database";
-/**
- * When the bot arrive on a server, check all thread and add members that have the permission to view the thread
- * @param {Client} client - Discord.js Client
- * @returns {void}
- */
 
+/** When the bot joins a server, initialize its data (commands are global) */
 export default (client: Client): void => {
-	client.on("guildCreate", async (guild) => {
-		try {
-			for (const command of ALL_COMMANDS) {
-				await guild.commands.create(command.data);
-			}
-		} catch (error) {
-			console.error(error);
-		}
+	client.on("guildCreate", (guild) => {
 		db.loadDBFirstTime(guild.id);
 	});
 };

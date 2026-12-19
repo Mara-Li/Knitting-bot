@@ -1,0 +1,84 @@
+import type * as Djs from "discord.js";
+import db from "../database";
+import type { CommandMode, Translation } from "../interfaces";
+import { commandMention } from "./index";
+
+function trackedChannels(guildId: string, mode: CommandMode) {
+	const data = db.settings.get(guildId, mode);
+	if (!data) return 0;
+	return (
+		data.channel.length + data.forum.length + data.category.length + data.thread.length
+	);
+}
+
+/**
+ * Plain-language summary of what the bot currently does in the guild.
+ */
+export function describeBehavior(guild: Djs.Guild, ul: Translation) {
+	const config =
+		db.settings.get(guild.id, "configuration") ?? db.defaultValues.configuration;
+	const lines: string[] = [];
+
+	if (config.followOnlyRoleIn) {
+		const count = db.settings.get(guild.id, "follow.onlyRoleIn")?.length ?? 0;
+		lines.push(ul("configuration.modeInfo.who.roleIn", { count }));
+		if (count === 0)
+			lines.push(
+				ul("configuration.modeInfo.warning.noRoleIn", {
+					page: ul("panel.page.lists"),
+				})
+			);
+	} else if (config.followOnlyRole) {
+		const count = db.settings.get(guild.id, "follow.role")?.length ?? 0;
+		lines.push(ul("configuration.modeInfo.who.followed", { count }));
+		if (count === 0)
+			lines.push(
+				ul("configuration.modeInfo.warning.noRole", {
+					page: ul("panel.page.lists"),
+				})
+			);
+	} else {
+		const count = db.settings.get(guild.id, "ignore.role")?.length ?? 0;
+		lines.push(
+			count > 0
+				? ul("configuration.modeInfo.who.exceptIgnored", { count })
+				: ul("configuration.modeInfo.who.all")
+		);
+	}
+
+	if (config.followOnlyChannel) {
+		const count = trackedChannels(guild.id, "follow");
+		lines.push(ul("configuration.modeInfo.where.followed", { count }));
+		if (count === 0)
+			lines.push(
+				ul("configuration.modeInfo.warning.noChannel", {
+					page: ul("panel.page.lists"),
+				})
+			);
+	} else {
+		const count = trackedChannels(guild.id, "ignore");
+		lines.push(
+			count > 0
+				? ul("configuration.modeInfo.where.exceptIgnored", { count })
+				: ul("configuration.modeInfo.where.all")
+		);
+	}
+
+	const update = commandMention(guild, "update");
+	const events = [
+		config.onThreadCreated && ul("configuration.modeInfo.events.thread"),
+		config.onChannelUpdate && ul("configuration.modeInfo.events.channel"),
+		config.onMemberUpdate && ul("configuration.modeInfo.events.member"),
+		config.onNewMember && ul("configuration.modeInfo.events.newMember"),
+	].filter(Boolean);
+	lines.push(
+		config.manualMode || events.length === 0
+			? ul("configuration.modeInfo.when.manual", {
+					page: ul("panel.page.auto"),
+					update,
+				})
+			: ul("configuration.modeInfo.when.auto", { events: events.join(", "), update })
+	);
+
+	return lines.join("\n");
+}

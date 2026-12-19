@@ -7,9 +7,10 @@ import {
 	type TextThreadChannel,
 } from "discord.js";
 import db from "../database";
+import { CACHE_UPDATE_COOLDOWN } from "../interfaces";
 import { addRoleAndUserToThread } from "./add";
 import { runWithConcurrency } from "./concurrency";
-import { checkThread } from "./data_check";
+import { isThreadTracked } from "./data_check";
 
 /**
  * Send logs to the configured Discord channel
@@ -38,11 +39,6 @@ export async function discordLogs(
 		console.warn("Failed to send log message:", error);
 	}
 }
-
-/**
- * Cooldown period in milliseconds to prevent duplicate cache updates
- */
-const CACHE_UPDATE_COOLDOWN = 5000; // 5 seconds
 
 /**
  * Map to keep track of in-flight member fetch promises per guild.
@@ -143,81 +139,17 @@ export async function fetchArchived(guild: Guild): Promise<AnyThreadChannel[]> {
 	return Array.from(threads.values());
 }
 
-export async function getCommandId(commandName: string, guild: Guild) {
-	const cmdsId = await guild.commands.fetch();
-	const command = cmdsId.find((cmd) => cmd.name === commandName);
-	return command?.id;
-}
-
 /**
- * Resolve channel IDs to channel objects, fetching from API when not in cache.
- * Filters by allowed channel types.
+ * Clickable mention of a command, or plain text if it isn't registered yet.
  */
-export async function resolveChannelsByIds<T extends { type: number }>(
-	guild: Guild,
-	ids: string[],
-	allowedTypes: number[]
-): Promise<T[]> {
-	const resolved: T[] = [];
-	const idSet = new Set(ids);
-
-	// First, try to get from cache and direct fetch
-	for (const id of ids) {
-		const ch = guild.channels.cache.get(id) as unknown as T | undefined;
-		if (ch && allowedTypes.includes((ch as unknown as { type: number }).type)) {
-			resolved.push(ch);
-			idSet.delete(id);
-		}
-	}
-
-	if (idSet.size > 0) {
-		const tasks: Array<() => Promise<unknown>> = Array.from(idSet).map((id) => {
-			return async () => guild.channels.fetch(id).catch(() => null);
-		});
-		const results = await runWithConcurrency(tasks, 5);
-		for (let i = 0; i < results.length; i++) {
-			const r = results[i];
-			if (r.status === "fulfilled" && r.value) {
-				const ch = r.value as unknown as T;
-				if (allowedTypes.includes((ch as unknown as { type: number }).type)) {
-					resolved.push(ch);
-					idSet.delete((ch as unknown as { id: string }).id);
-				}
-			}
-		}
-
-		// If still missing and we need threads, fetch from archived
-		if (
-			idSet.size > 0 &&
-			(allowedTypes.includes(ChannelType.PublicThread) ||
-				allowedTypes.includes(ChannelType.PrivateThread))
-		) {
-			try {
-				const archivedThreads = await fetchArchived(guild);
-				for (const thread of archivedThreads) {
-					if (idSet.has(thread.id)) {
-						resolved.push(thread as unknown as T);
-						idSet.delete(thread.id);
-					}
-				}
-			} catch (e) {
-				// Skip & continue
-			}
-		}
-	}
-
-	return resolved;
+export function commandMention(guild: Guild | null, name: string, sub?: string) {
+	const full = sub ? `${name} ${sub}` : name;
+	const cmd = guild?.client.application?.commands.cache.find((c) => c.name === name);
+	return cmd ? `</${full}:${cmd.id}>` : `\`/${full}\``;
 }
 
-export async function updateThread(
-	followOnlyChannelEnabled: boolean,
-	thread: TextThreadChannel
-) {
-	const shouldUpdate = followOnlyChannelEnabled
-		? checkThread(thread, "follow")
-		: !checkThread(thread, "ignore");
-
-	if (shouldUpdate) {
+export async function updateThread(thread: TextThreadChannel) {
+	if (isThreadTracked(thread)) {
 		try {
 			await addRoleAndUserToThread(thread);
 		} catch (error) {

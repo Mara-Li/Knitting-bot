@@ -2,7 +2,7 @@
 
 ![logo](../_media/logo.png)
 
-# Knitting  
+# Magnette  
 > Un petit bot Discord qui ajoute ou supprime automatiquement des membres dans un fil de discussion, sans les ping !
 
 [📜 Documentation](fr/README.md)

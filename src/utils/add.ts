@@ -1,162 +1,95 @@
 import * as Djs from "discord.js";
 import db from "../database";
 import { getTranslation } from "../i18n";
-import {
-	checkMemberRole,
-	checkMemberRoleIn,
-	checkRole,
-	checkRoleIn,
-	getMemberPermission,
-	isUserInThread,
-} from "./data_check";
+import type { AddResult, CommandMode, ServerData } from "../interfaces";
+import { isUserInThread } from "./data_check";
 import { discordLogs } from "./index";
 
 /**
- * Check if a user should be added to the thread based on guild configuration
- * @param user - Guild member to check
- * @param thread - Thread channel
- * @param guild - Guild ID
- * @returns true if user should be added
+ * Filter of the thread, the configuration being read once.
+ * Returns whether the given roles (of a member, or a single role) allow to add to the thread.
  */
-function shouldAddUserToThread(
-	user: Djs.GuildMember,
-	thread: Djs.ThreadChannel,
-	guild: string
-): boolean {
-	const followOnlyRoleIn = db.settings.get(guild, "configuration.followOnlyRoleIn");
-	const followOnlyRole = db.settings.get(guild, "configuration.followOnlyRole");
+function threadFilter(thread: Djs.ThreadChannel) {
+	const data = db.settings.get(thread.guild.id) as ServerData;
+	const { followOnlyRole, followOnlyRoleIn } = data.configuration;
+	const places = new Set(
+		[thread.id, thread.parentId, thread.parent?.parentId].filter(Boolean)
+	);
+	const roleIn = (mode: CommandMode) =>
+		new Set(
+			(data[mode]?.onlyRoleIn ?? [])
+				.filter((r) => r.channelIds.some((id) => places.has(id)))
+				.map((r) => r.roleId)
+		);
+	const followIn = roleIn("follow");
+	const ignoreIn = roleIn("ignore");
+	const followed = new Set(data.follow?.role ?? []);
+	const ignored = new Set(data.ignore?.role ?? []);
 
-	// Early return for followOnlyRoleIn mode
-	if (followOnlyRoleIn) return checkMemberRoleIn("follow", user.roles, thread);
+	return (roleIds: Iterable<string>) => {
+		const ids = [...roleIds];
+		const has = (set: Set<string>) => ids.some((id) => set.has(id));
+		if (followOnlyRoleIn) return has(followIn);
+		// Ignored roles win over followed roles
+		if (has(ignored) || has(ignoreIn)) return false;
+		return !followOnlyRole || has(followed);
+	};
+}
 
-	// Check if user is ignored
-	if (checkMemberRole(user.roles, "ignore")) return false;
-
-	// followOnlyRole mode
-	if (followOnlyRole) return checkMemberRole(user.roles, "follow");
-
-	// Default: add user if not ignored
-	return true;
+function memberFilter(thread: Djs.ThreadChannel) {
+	const allows = threadFilter(thread);
+	return (member: Djs.GuildMember) =>
+		!isUserInThread(thread, member) &&
+		// Settings first: cheaper than the permissions
+		allows(member.roles.cache.keys()) &&
+		thread.permissionsFor(member).has("ViewChannel", true);
 }
 
 /**
- * Add a user to a thread, with verification the permission.
- * Check if the role is allowed by the settings for the thread.
- * @param thread {@link  Djs.ThreadChannel} The thread to add the user
- * @param user {@link  Djs.GuildMember} The user to add
+ * Add a user to a thread if the permissions and the settings allow it.
+ * - `added`: the user was mentioned
+ * - `skipped`: the user is already in the thread or not allowed
+ * - `failed`: the mention couldn't be sent
  */
-export async function addUserToThread(thread: Djs.ThreadChannel, user: Djs.GuildMember) {
+export async function addUserToThread(
+	thread: Djs.ThreadChannel,
+	user: Djs.GuildMember
+): Promise<AddResult> {
+	if (!memberFilter(thread)(user)) return "skipped";
 	const guild = thread.guild.id;
-	const ul = getTranslation(guild, { locale: thread.guild.preferredLocale });
-	const emoji = db.getMessageToSend(guild);
-
-	const hasPermission = thread.permissionsFor(user).has("ViewChannel", true);
-	const isInThread = isUserInThread(thread, user);
-
-	if (!hasPermission || isInThread) return;
-
-	if (!shouldAddUserToThread(user, thread, guild)) return;
-
+	let mentioned = false;
 	try {
 		const message = await fetchMessage(thread);
-		await message.edit(`${Djs.userMention(user.id)}`);
-		await message.edit(emoji);
+		await message.edit(Djs.userMention(user.id));
+		mentioned = true;
+		await message.edit(db.getMessageToSend(guild));
+		return "added";
 	} catch (error) {
+		if (mentioned) {
+			console.warn("[add] the placeholder message couldn't be restored", error);
+			return "added";
+		}
 		console.error(error);
-		if (error instanceof Djs.DiscordAPIError && error.code === 50001)
+		if (error instanceof Djs.DiscordAPIError && error.code === 50001) {
+			const ul = getTranslation(guild, { locale: thread.guild.preferredLocale });
 			await discordLogs(
 				guild,
 				thread.client,
 				false,
 				ul("error.missingPermission", { thread: thread.id })
 			);
+		}
+		return "failed";
 	}
 }
 
-/**
- * Add a list to user to a thread, with verification the permission. After, send a message to ping the user and remove it.
- * @param thread
- * @param members
- */
 export function getUsersToPing(thread: Djs.ThreadChannel, members: Djs.GuildMember[]) {
-	const guild = thread.guild.id;
-	const usersToBeAdded: Djs.GuildMember[] = [];
-	for (const member of members) {
-		if (isUserInThread(thread, member)) continue;
-		if (
-			thread.permissionsFor(member).has("ViewChannel", true) &&
-			shouldAddUserToThread(member, thread, guild)
-		) {
-			// Use centralised decision helper to avoid duplicated logic
-			usersToBeAdded.push(member);
-		}
-	}
-	return usersToBeAdded;
+	return members.filter(memberFilter(thread));
 }
 
 /**
- * Check if a role should be added to the thread based on guild configuration
- * @param role - Role to check
- * @param thread - Thread channel
- * @param guild - Guild ID
- * @returns true if role should be added
- */
-function shouldAddRoleToThread(
-	role: Djs.Role,
-	thread: Djs.ThreadChannel,
-	guild: string
-): boolean {
-	// Exclude @everyone explicitly
-	if (role.name === "@everyone") return false;
-
-	// If role is explicitly set to follow in this thread, allow
-	if (checkRoleIn("follow", role, thread)) return true;
-
-	// If followOnlyRoleIn is enabled, only roles marked in-thread as follow are allowed
-	if (db.settings.get(guild, "configuration.followOnlyRoleIn")) return false;
-
-	// If followOnlyRole is enabled, only roles marked as follow are allowed
-	if (db.settings.get(guild, "configuration.followOnlyRole"))
-		return checkRole(role, "follow");
-
-	// Default: add role unless it's ignored globally or in-thread
-	return !checkRole(role, "ignore") && !checkRoleIn("ignore", role, thread);
-}
-
-/**
- * Same as above, but for a role
- * @param thread
- * @param roles
- */
-export async function getRoleToPing(thread: Djs.ThreadChannel, roles: Djs.Role[]) {
-	const guild = thread.guild.id;
-	const roleToBeAdded: Djs.Role[] = [];
-
-	for (const role of roles) {
-		//check if all members of the role are in the thread
-		const membersInTheThread = thread.members.cache;
-		const membersOfTheRoleNotInTheThread = role.members.filter(
-			(member) => !membersInTheThread.has(member.id)
-		);
-
-		if (
-			role.members.size > 0 &&
-			membersOfTheRoleNotInTheThread.size > 0 &&
-			thread.permissionsFor(role).has("ViewChannel", true)
-		) {
-			if (shouldAddRoleToThread(role, thread, guild)) {
-				roleToBeAdded.push(role);
-			}
-		}
-	}
-
-	return roleToBeAdded;
-}
-
-/**
- * Add all members that have the permission to view the thread, first check by their role and after add the member that have overwrite permission
- * if there is no role in the server, check all members directly
- * @param thread {@link Djs.ThreadChannel} The thread to add the user
+ * Add to the thread every cached member who can see it and is allowed by the settings.
+ * @param thread {@link Djs.ThreadChannel} The thread to add the members
  * @param includeArchived
  */
 export async function addRoleAndUserToThread(
@@ -164,37 +97,7 @@ export async function addRoleAndUserToThread(
 	includeArchived?: boolean
 ) {
 	const ul = getTranslation(thread.guild.id, { locale: thread.guild.preferredLocale });
-	const members = thread.guild.members.cache;
-	const toPing: Djs.GuildMember[] = [];
-	const rolesWithAccess: Djs.Role[] = thread.guild.roles.cache.toJSON();
-	if (rolesWithAccess.length > 0) {
-		console.info("Getting roles to ping");
-		try {
-			const roles = await getRoleToPing(thread, rolesWithAccess);
-			for (const role of roles) toPing.push(...role.members.toJSON());
-		} catch (error) {
-			console.error(error);
-		}
-	} else {
-		const guildMembers: Djs.GuildMember[] = members.toJSON();
-		const users = getUsersToPing(thread, guildMembers);
-		toPing.push(...users);
-	}
-	//getConfig all member that have access to the thread (overwriting permission)
-	//use cache
-	const reloadMembers = thread.guild.members.cache;
-	const memberWithAccess = getMemberPermission(reloadMembers, thread);
-	if (memberWithAccess) {
-		const memberWithAccessArray: Djs.GuildMember[] = memberWithAccess.toJSON();
-		const users = getUsersToPing(thread, memberWithAccessArray);
-		toPing.push(...users);
-	}
-	const emoji = db.getMessageToSend(thread.guild.id);
-	//remove duplicates
-	const uniqueToPingMap = new Map<string, Djs.GuildMember>();
-	for (const member of toPing) uniqueToPingMap.set(member.id, member);
-
-	const uniqueToPing = Array.from(uniqueToPingMap.values());
+	const uniqueToPing = getUsersToPing(thread, thread.guild.members.cache.toJSON());
 	console.info(`Total members to add: ${uniqueToPing.length}`);
 	if (uniqueToPing.length > 0) {
 		if (includeArchived && thread.archived)
@@ -203,7 +106,6 @@ export async function addRoleAndUserToThread(
 		try {
 			const message = await fetchMessage(thread);
 			await splitAndSend(uniqueToPing, message);
-			await message.edit(emoji);
 
 			await discordLogs(
 				thread.guild.id,
@@ -262,108 +164,61 @@ async function splitAndSend(toPing: Djs.GuildMember[], message: Djs.Message) {
 	return await message.edit(emoji);
 }
 
+/** Max pages read when searching the bot message */
+const MAX_PAGES = 10;
+
+/** Message used to add members: sent by the bot, not a command response */
+function isPlaceholder(thread: Djs.ThreadChannel, message: Djs.Message) {
+	return (
+		message.author.id === thread.client.user.id &&
+		message.type === Djs.MessageType.Default &&
+		!message.interactionMetadata
+	);
+}
+
 export async function fetchUntilMessage(
 	thread: Djs.ThreadChannel
-): Promise<Djs.Message | undefined | null> {
-	const fetchMessage = await thread.messages.fetch({ limit: 100 });
-	let find = fetchMessage.filter((m) => m.author.id === thread.client.user.id).first();
-	// Return early if found
-	if (find) return find;
-
-	// Limit iterations to prevent infinite loops
-	const maxIterations = 10;
-	let iterations = 0;
-	let previousLastMessageId: string | undefined;
-
-	while (!find && fetchMessage.size > 0 && iterations < maxIterations) {
-		iterations++;
-		const lastMessageId = fetchMessage.last()?.id;
-		// Break if no valid message ID or if we're stuck on the same message
-		if (
-			!lastMessageId ||
-			(previousLastMessageId && lastMessageId === previousLastMessageId)
-		)
-			break;
-		previousLastMessageId = lastMessageId;
-		const moreMessages = await thread.messages.fetch({
-			before: lastMessageId,
-			limit: 100,
-		});
-		// Break if no new messages were fetched
-		if (moreMessages.size === 0) break;
-		find = moreMessages.find((m) => m.author.id === thread.client.user.id);
-		// If found, return immediately
+): Promise<Djs.Message | undefined> {
+	let before: string | undefined;
+	for (let page = 0; page < MAX_PAGES; page++) {
+		const messages = await thread.messages.fetch({ before, limit: 100 });
+		const find = messages.find((m) => isPlaceholder(thread, m));
 		if (find) return find;
+		const last = messages.last()?.id;
+		if (messages.size < 100 || !last || last === before) return;
+		before = last;
 	}
-	return find ?? undefined;
 }
 
 async function fetchAllPinnedMessages(
 	thread: Djs.ThreadChannel
 ): Promise<Djs.Message | undefined> {
-	const pinnedMessage = await thread.messages.fetchPins({ limit: 50 });
-	let find = pinnedMessage.items.find(
-		(m) => m.message.author.id === thread.client.user.id
-	);
-
-	// Return early if found
-	if (find) return find.message;
-
-	// Limit iterations to prevent infinite loops
-	const maxIterations = 10;
-	let iterations = 0;
-	let previousLastMessageId: string | undefined;
-
-	while (!find && pinnedMessage.hasMore && iterations < maxIterations) {
-		iterations++;
-		const lastMessageId = pinnedMessage.items[pinnedMessage.items.length - 1]?.message.id;
-
-		// Break if no valid message ID or if we're stuck on the same message
-		if (
-			!lastMessageId ||
-			(previousLastMessageId && lastMessageId === previousLastMessageId)
-		)
-			break;
-
-		previousLastMessageId = lastMessageId;
-
-		const moreMessages = await thread.messages.fetchPins({
-			before: lastMessageId,
-			limit: 50,
-		});
-
-		// Break if no new messages were fetched
-		if (moreMessages.items.length === 0) break;
-
-		find = moreMessages.items.find((m) => m.message.author.id === thread.client.user.id);
-
-		// If found, return immediately
+	let before: Date | undefined;
+	for (let page = 0; page < MAX_PAGES; page++) {
+		const pins = await thread.messages.fetchPins({ before, limit: 50 });
+		const find = pins.items.find((p) => isPlaceholder(thread, p.message));
 		if (find) return find.message;
-
-		// Update hasMore status
-		if (!moreMessages.hasMore) break;
+		const last = pins.items.at(-1)?.pinnedAt;
+		if (!pins.hasMore || !last || last.getTime() === before?.getTime()) return;
+		before = last;
 	}
-
-	return undefined;
 }
 
 async function fetchFirstMessage(
 	thread: Djs.ThreadChannel
-): Promise<Djs.Message | undefined | null> {
-	const pin = db.settings.get(thread.guild.id, "configuration.pin");
-	if (pin) {
-		//fetch pinned messages
-		const pinnedMessages = thread.messages.cache.filter((m) => m.pinned);
-		const firstPinnedMessage = pinnedMessages
-			.filter((m) => m.author.id === thread.client.user.id)
-			.first();
-		if (firstPinnedMessage) return firstPinnedMessage;
-		const fetchedPinnedMessages = await fetchAllPinnedMessages(thread);
-		if (fetchedPinnedMessages) return fetchedPinnedMessages;
+): Promise<Djs.Message | undefined> {
+	if (db.settings.get(thread.guild.id, "configuration.pin")) {
+		const cachedPin = thread.messages.cache.find(
+			(m) => m.pinned && isPlaceholder(thread, m)
+		);
+		if (cachedPin) return cachedPin;
+		const pinned = await fetchAllPinnedMessages(thread);
+		if (pinned) return pinned;
 	}
-	const fetchedMessage = thread.messages.cache;
-	const firstMessage = fetchedMessage.find((m) => m.author.id === thread.client.user.id);
-	if (!firstMessage) return await fetchUntilMessage(thread);
+	return (
+		thread.messages.cache.find((m) => isPlaceholder(thread, m)) ??
+		(await fetchUntilMessage(thread))
+	);
 }
 
 async function sendAndPin(thread: Djs.ThreadChannel): Promise<Djs.Message> {
@@ -387,18 +242,18 @@ async function sendAndPin(thread: Djs.ThreadChannel): Promise<Djs.Message> {
 async function fetchMessage(thread: Djs.ThreadChannel): Promise<Djs.Message> {
 	const guildId = thread.guild.id;
 	// Try cache first
-	const cachedId = db.settings.get(guildId, `messageCache.${thread.id}`);
+	const cachedId = db.getCachedMessage(guildId, thread.id);
 	if (cachedId) {
-		try {
-			const message = await thread.messages.fetch(cachedId);
-			// Verify pin status
-			const shouldBePinned = db.settings.get(guildId, "configuration.pin");
-			if (shouldBePinned && !message.pinned) await message.pin();
+		const message = await thread.messages.fetch(cachedId).catch((e) => {
+			if (e instanceof Djs.DiscordAPIError && e.code === 10008)
+				db.forgetMessage(guildId, thread.id);
+		});
+		if (message && !isPlaceholder(thread, message)) db.forgetMessage(guildId, thread.id);
+		else if (message) {
+			if (db.settings.get(guildId, "configuration.pin") && !message.pinned)
+				await message.pin().catch(() => undefined);
+			db.rememberMessage(guildId, thread.id, message.id);
 			return message;
-		} catch (e) {
-			//only pin error can allow to continue, other should delete the cached message
-			if (e instanceof Djs.DiscordAPIError && e.code !== 30003)
-				db.settings.delete(guildId, `messageCache.${thread.id}`);
 		}
 	}
 
@@ -416,6 +271,6 @@ async function fetchMessage(thread: Djs.ThreadChannel): Promise<Djs.Message> {
 	const message = firstMessage ?? (await sendAndPin(thread));
 
 	// Cache the result
-	db.settings.set(guildId, message.id, `messageCache.${thread.id}`);
+	db.rememberMessage(guildId, thread.id, message.id);
 	return message;
 }

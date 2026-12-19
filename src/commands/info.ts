@@ -57,7 +57,7 @@ export default {
 		const row = new Djs.ActionRowBuilder<Djs.ButtonBuilder>().addComponents(
 			new Djs.ButtonBuilder()
 				.setLabel(ul("info.documentation"))
-				.setURL(`https://mara-li.github.io/Knitting-bot/#/${lang}/`)
+				.setURL(`https://mara-li.github.io/Magnette-bot/#/${lang}/`)
 				.setEmoji("📄")
 				.setStyle(Djs.ButtonStyle.Link),
 			new Djs.ButtonBuilder()
@@ -83,7 +83,7 @@ export default {
 				.setStyle(Djs.ButtonStyle.Link),
 			new Djs.ButtonBuilder()
 				.setLabel(ul("info.changelog"))
-				.setURL("https://github.com/mara-li/Knitting-bot/blob/master/CHANGELOG.md")
+				.setURL("https://github.com/mara-li/Magnette-bot/blob/master/CHANGELOG.md")
 				.setEmoji("🕒")
 				.setStyle(Djs.ButtonStyle.Link)
 		);

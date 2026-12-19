@@ -16,10 +16,10 @@ export default (client: Client): void => {
 
 		const guildId = message.guild.id;
 		const threadId = message.channel.id;
-		const cachedMessageId = db.settings.get(guildId, `messageCache.${threadId}`);
+		const cachedMessageId = db.getCachedMessage(guildId, threadId);
 		// If this deleted message was our cached message, warn the admins
 		if (cachedMessageId === message.id) {
-			db.settings.delete(guildId, `messageCache.${threadId}`);
+			db.forgetMessage(guildId, threadId);
 			const ul = getTranslation(guildId, { locale: message.guild.preferredLocale });
 			await discordLogs(
 				guildId,
@@ -28,7 +28,5 @@ export default (client: Client): void => {
 				ul("error.deletedBotMessage", { bot: client.user.id, thread: threadId })
 			);
 		}
-		//also delete any pagination state linked to this message
-		db.messageToStateKey.delete(message.id);
 	});
 };
