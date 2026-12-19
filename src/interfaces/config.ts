@@ -4,7 +4,7 @@ import type { ParseKeys, TFunction } from "i18next";
 export type RoleIn = {
 	roleId: string;
 	channelIds: string[];
-}
+};
 
 /**
  * Interface for unified ServerData Enmap
@@ -18,8 +18,7 @@ export type ServerData = {
 	messageCache?: Record<string, string>;
 	/** Old per-guild commands removed (commands are global) */
 	guildCommandsCleared?: boolean;
-}
-
+};
 
 export type ConfigurationKey = keyof Configuration;
 
@@ -30,7 +29,7 @@ export type IgnoreFollow = {
 	channel: string[];
 	forum: string[];
 	onlyRoleIn: RoleIn[];
-}
+};
 
 export type IgnoreFollowKey = keyof IgnoreFollow;
 
@@ -72,7 +71,7 @@ export type Configuration = {
 	pin: boolean;
 	messageToSend: string;
 	log: boolean | string;
-}
+};
 
 export type Translation = TFunction<"translation", undefined>;
 export type TranslationKey = ParseKeys<"translation">;

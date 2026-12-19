@@ -3,11 +3,11 @@ import Enmap from "enmap";
 import {
 	DEFAULT_CONFIGURATION,
 	DEFAULT_IGNORE_FOLLOW,
+	EMOJI,
 	type IgnoreFollow,
 	type IgnoreFollowKey,
 	type ServerData,
 } from "./interfaces";
-import { EMOJI } from "./interfaces/constant";
 
 const messageKey = (guildId: string, threadId: string) => `${guildId}:${threadId}`;
 
@@ -46,10 +46,6 @@ export default {
 		follow: { ...DEFAULT_IGNORE_FOLLOW },
 		ignore: { ...DEFAULT_IGNORE_FOLLOW },
 	},
-	/*
-	  Useful methods
-	 */
-
 	clearMessageCache(guildId: string): void {
 		for (const key of this.messages.keys())
 			if (key.startsWith(`${guildId}:`)) this.messages.delete(key);
